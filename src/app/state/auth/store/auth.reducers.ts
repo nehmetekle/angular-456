@@ -2,7 +2,24 @@ import { createReducer, on } from '@ngrx/store';
 import { AuthAction } from './auth.actions';
 import { AuthState } from './auth.state';
 
-const initialState: AuthState = {};
+function loadInitialState(): AuthState {
+  try {
+    const raw = localStorage.getItem('auth_state');
+    if (!raw) return {} as AuthState;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return {} as AuthState;
+    return {
+      access: parsed.access || undefined,
+      refresh: parsed.refresh || undefined,
+      loading: false,
+      error: null,
+    } as AuthState;
+  } catch (e) {
+    return {} as AuthState;
+  }
+}
+
+const initialState: AuthState = loadInitialState();
 
 export const authReducer = createReducer(
   initialState,
