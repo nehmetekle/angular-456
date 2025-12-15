@@ -83,7 +83,9 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
       },
       { path: 'shop/rating', component: ProductRatingPageComponent, canActivate: [AuthGuard] },
+      // admin dashboard (read-only)
       // { path: '', redirectTo: 'shop/products', pathMatch: 'full' }
     ],
   },
+  { path: 'admin/dashboard', loadComponent: () => import('./components/admin/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent) },
 ];

@@ -10,6 +10,7 @@
     <nav>
       <ng-container *ngIf="isAuthenticated$ | async; else showLogin">
         <button mat-button (click)="logout()">Logout</button>
+        <a *ngIf="isAdmin$ | async" routerLink="/admin/dashboard" mat-button>Admin</a>
         <a
           routerLink="/app/account/profile"
           mat-button

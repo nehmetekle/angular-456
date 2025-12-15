@@ -520,4 +520,36 @@ export const handlers = [
 
     return HttpResponse.json(order, { status: 201 });
   }),
+
+  // Admin stats: GET /api/admin/stats/ -> global metrics for dashboard
+  http.get(`${API}/admin/stats/`, async () => {
+    // compute totals from mock data
+    const totalUsers = 137; // example static users
+    const totalOrders = orders.length;
+    const totalRevenue = +orders.reduce((s, o) => s + (o.total || 0), 0).toFixed(2);
+
+    // derive top products by sold count and revenue from orders
+    const map: Record<number, { sold: number; revenue: number; name: string }> = {};
+    orders.forEach((o) => {
+      (o.items || []).forEach((it: any) => {
+        const id = Number(it.product_id);
+        map[id] = map[id] || { sold: 0, revenue: 0, name: it.name || `#${id}` };
+        map[id].sold += Number(it.quantity) || 0;
+        map[id].revenue += Number(it.line_total) || 0;
+      });
+    });
+
+    const topProducts = Object.keys(map)
+      .map((k) => ({ productId: k, name: map[Number(k)].name, sold: map[Number(k)].sold, revenue: +map[Number(k)].revenue.toFixed(2) }))
+      .sort((a, b) => b.sold - a.sold)
+      .slice(0, 10);
+
+    const recentOrders = orders
+      .slice()
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, 10)
+      .map((o) => ({ id: o.id, user: mockUser.username, total: o.total, createdAt: o.created_at, status: o.status }));
+
+    return HttpResponse.json({ totalUsers, totalOrders, totalRevenue, topProducts, recentOrders }, { status: 200 });
+  }),
 ];

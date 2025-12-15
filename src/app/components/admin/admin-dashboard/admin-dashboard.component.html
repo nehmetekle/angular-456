@@ -1,0 +1,60 @@
+<div class="admin-dashboard">
+  <h2>Admin Dashboard</h2>
+
+  <div *ngIf="loading$ | async">Loading…</div>
+  <div *ngIf="error$ | async as err" class="error">Error: {{ err | json }}</div>
+
+  <ng-container *ngIf="stats$ | async as s">
+    <div class="cards">
+      <div class="card">
+        <div class="label">Total Users</div>
+        <div class="value">{{ s.totalUsers }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Total Orders</div>
+        <div class="value">{{ s.totalOrders }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Total Revenue</div>
+        <div class="value">{{ s.totalRevenue | number: '1.2-2' }} €</div>
+      </div>
+    </div>
+
+    <section class="top-products">
+      <h3>Top Products</h3>
+      <ul>
+        <li *ngFor="let p of s.topProducts">
+          <div class="product-left">
+            <strong class="product-name">{{ p.name }}</strong>
+            <div class="product-meta">sold: <span class="muted">{{ p.sold }}</span></div>
+          </div>
+          <div class="product-right">
+            <span class="revenue">{{ p.revenue | number:'1.2-2' }} €</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+    
+    <div class="admin-actions" style="margin-bottom:12px">
+      <a routerLink="/app/shop/products" class="btn">← Back to shop</a>
+    </div>
+
+    <section class="recent-orders">
+      <h3>Recent Orders</h3>
+      <table>
+        <thead>
+          <tr><th>Order</th><th>User</th><th>Total</th><th>Date</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let o of s.recentOrders">
+            <td>{{ o.id }}</td>
+            <td>{{ o.user }}</td>
+            <td>{{ o.total | number:'1.2-2' }} €</td>
+            <td>{{ o.createdAt | date:'short' }}</td>
+            <td>{{ o.status }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </ng-container>
+</div>

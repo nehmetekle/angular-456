@@ -24,6 +24,8 @@ import { userReducer } from './state/user/store/user.reducers';
 import { UserEffects } from './state/user/store/user.effects';
 import { reviewsReducer } from './state/reviews/store/reviews.reducers';
 import { ReviewsEffects } from './state/reviews/store/reviews.effects';
+import { adminReducer } from './state/admin/store/admin.reducer';
+import { AdminEffects } from './state/admin/store/admin.effects';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -37,6 +39,7 @@ export const appConfig: ApplicationConfig = {
       cart: cartReducer,
       wishlist: wishlistReducer,
       reviews: reviewsReducer,
+      admin: adminReducer,
       user: userReducer,
     }),
     provideEffects([
@@ -46,6 +49,7 @@ export const appConfig: ApplicationConfig = {
       UserEffects,
       WishlistEffects,
       ReviewsEffects,
+      AdminEffects,
     ]),
     provideStoreDevtools({ maxAge: 25, logOnly: environment.production }),
   ],
