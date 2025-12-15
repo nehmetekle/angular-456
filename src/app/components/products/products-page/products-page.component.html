@@ -32,8 +32,13 @@
         <div class="product-side">
           <div class="product-price">{{ p.price | currency }}</div>
           <div class="stock" *ngIf="p.stock as s">
-            <small *ngIf="s > 0" class="in">In stock</small>
-            <small *ngIf="s <= 0" class="out">Out of stock</small>
+            <div class="stock" *ngIf="p.stock !== undefined as s">
+              <small *ngIf="p.stock > (p.lowStockThreshold ?? 3)" class="in">In stock</small>
+              <small *ngIf="p.stock > 0 && p.stock <= (p.lowStockThreshold ?? 3)" class="low"
+                >Only {{ p.stock }} left</small
+              >
+              <small *ngIf="p.stock === 0" class="out">Out of stock</small>
+            </div>
           </div>
           <div class="product-actions">
             <button class="ghost" (click)="showRating(p.id)">Show rating</button>

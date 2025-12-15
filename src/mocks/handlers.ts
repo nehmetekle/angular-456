@@ -193,8 +193,8 @@ export const handlers = [
       .map((p) => ({
         ...p,
         _avg: avgRating(p.ratings),
-        // simple deterministic stock for mocks
-        stock: (p.id % 7) + 1,
+        stock: p.stock ?? (p.id % 7) + 1,
+        lowStockThreshold: p.lowStockThreshold ?? 3,
       }))
       .filter((p) => p._avg >= min_rating);
 
@@ -257,9 +257,9 @@ export const handlers = [
       rating_count: p.ratings.length,
       description: `Description for ${p.name}`,
       images: [`/assets/${p.id}.jpg`],
-      // mock stock value
-      stock: (p.id % 7) + 1,
-      available: (p.id % 7) + 1 > 0,
+      stock: p.stock ?? (p.id % 7) + 1,
+      lowStockThreshold: p.lowStockThreshold ?? 3,
+      available: (p.stock ?? (p.id % 7) + 1) > 0,
     };
 
     return HttpResponse.json(detail, { status: 200 });
@@ -306,16 +306,25 @@ export const handlers = [
     // simple coupon rules
     if (couponCode) {
       const code = String(couponCode).trim().toUpperCase();
-      if (code === 'SAVE10') {
+      if (code === 'WELCOME10' || code === 'SAVE10') {
         discounts = +(subtotal * 0.1).toFixed(2);
         appliedCoupon = { code, percent: 10 };
-      } else if (code === 'HALF') {
-        discounts = +(subtotal * 0.5).toFixed(2);
-        appliedCoupon = { code, percent: 50 };
+      } else if (code === 'VIP20') {
+        // VIP only applies above threshold
+        const threshold = 50;
+        if (subtotal >= threshold) {
+          discounts = +(subtotal * 0.2).toFixed(2);
+          appliedCoupon = { code, percent: 20 };
+        } else {
+          appliedCoupon = { code, percent: 0, note: `Requires minimum ${threshold}€` };
+        }
       } else if (code === 'FREESHIP') {
         discounts = 0;
         shipping = 0;
         appliedCoupon = { code, percent: 0 };
+      } else if (code === 'HALF') {
+        discounts = +(subtotal * 0.5).toFixed(2);
+        appliedCoupon = { code, percent: 50 };
       } else {
         // unknown coupon -> no discount (could mark invalid)
         appliedCoupon = { code, percent: 0 };
@@ -348,6 +357,91 @@ export const handlers = [
     );
   }),
 
+  // Promo application endpoint: POST /api/cart/apply-promo/ -> returns detailed totals and applied promos
+  http.post(`${API}/cart/apply-promo/`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as any;
+    const items: Array<{ product_id: number; quantity: number }> = body?.items || [];
+    const code: string | undefined = body?.code;
+
+    // reuse validation logic lightly
+    const validatedItems = items.map((it) => {
+      const p = products.find((x) => x.id === Number(it.product_id));
+      const unit_price = p ? p.price : 0;
+      const quantity = Number(it.quantity) || 0;
+      const stock = p ? (p.stock ?? (p.id % 7) + 1) : 0;
+      const available = Boolean(p) && quantity <= stock && stock > 0;
+      const line_total = available ? +(unit_price * quantity).toFixed(2) : 0;
+      return {
+        product_id: Number(it.product_id),
+        unit_price,
+        quantity,
+        line_total,
+        available,
+        stock,
+      };
+    });
+
+    const itemsTotal = +validatedItems.reduce((s, i) => s + i.line_total, 0).toFixed
+      ? +validatedItems.reduce((s, i) => s + i.line_total, 0).toFixed(2)
+      : +validatedItems.reduce((s, i) => s + i.line_total, 0);
+
+    const taxRate = 0.2;
+    const shippingThreshold = 50;
+    const flatShipping = 4.9;
+
+    let shipping = itemsTotal >= shippingThreshold || itemsTotal === 0 ? 0 : flatShipping;
+    let discount = 0;
+    const appliedPromos: string[] = [];
+
+    if (code) {
+      const c = String(code).trim().toUpperCase();
+      if (c === 'WELCOME10') {
+        discount = +(itemsTotal * 0.1).toFixed(2);
+        appliedPromos.push(c);
+      } else if (c === 'VIP20') {
+        const threshold = 50;
+        if (itemsTotal >= threshold) {
+          discount = +(itemsTotal * 0.2).toFixed(2);
+          appliedPromos.push(c);
+        }
+      } else if (c === 'FREESHIP') {
+        shipping = 0;
+        appliedPromos.push(c);
+      }
+    }
+
+    const taxes = +((itemsTotal - discount) * taxRate).toFixed(2);
+    const grandTotal = +(+itemsTotal - +discount + +shipping + +taxes).toFixed(2);
+
+    return HttpResponse.json(
+      { itemsTotal, discount, shipping, taxes, grandTotal, appliedPromos },
+      { status: 200 },
+    );
+  }),
+
+  // Stock validation endpoint: POST /api/cart/validate-stock/ -> checks availability
+  http.post(`${API}/cart/validate-stock/`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as any;
+    const items: Array<{ product_id: number; quantity: number }> = body?.items || [];
+    const issues: any[] = [];
+    items.forEach((it) => {
+      const p = products.find((x) => x.id === Number(it.product_id));
+      const stock = p ? (p.stock ?? (p.id % 7) + 1) : 0;
+      const qty = Number(it.quantity) || 0;
+      if (qty > stock) {
+        issues.push({
+          product_id: it.product_id,
+          available: stock,
+          requested: qty,
+          message: `Insufficient stock for product ${it.product_id}`,
+        });
+      }
+    });
+    if (issues.length > 0)
+      return HttpResponse.json({ detail: 'Insufficient stock', issues }, { status: 400 });
+    return HttpResponse.json({ ok: true }, { status: 200 });
+  }),
+
   // Order creation: POST /api/order/ -> order confirmation
   http.post(`${API}/order/`, async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as any;
@@ -359,7 +453,7 @@ export const handlers = [
       const p = products.find((x) => x.id === Number(it.product_id));
       const unit_price = p ? p.price : 0;
       const quantity = Number(it.quantity) || 0;
-      const stock = p ? (p.id % 7) + 1 : 0;
+      const stock = p ? (p.stock ?? (p.id % 7) + 1) : 0;
       const available = Boolean(p) && quantity <= stock && stock > 0;
       return {
         unit_price,
@@ -410,6 +504,19 @@ export const handlers = [
       created_at: new Date().toISOString(),
       estimated_delivery: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     };
+
+    // Decrement stock for purchased items so subsequent requests reflect new inventory
+    try {
+      items.forEach((it) => {
+        const p = products.find((x) => x.id === Number(it.product_id));
+        if (!p) return;
+        const current = p.stock ?? (p.id % 7) + 1;
+        const qty = Number(it.quantity) || 0;
+        p.stock = Math.max(0, current - qty);
+      });
+    } catch (e) {
+      // ignore mutation errors in mock
+    }
 
     return HttpResponse.json(order, { status: 201 });
   }),

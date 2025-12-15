@@ -8,6 +8,8 @@ interface Product {
   name: string;
   price: number;
   created_at: string;
+  stock?: number;
+  lowStockThreshold?: number;
 }
 interface Paginated<T> {
   count: number;

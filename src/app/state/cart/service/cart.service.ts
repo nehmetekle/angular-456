@@ -14,6 +14,16 @@ export class CartService {
     return this.http.post(url, payload);
   }
 
+  applyPromo(payload: any): Observable<any> {
+    const url = this.baseUrl + 'cart/apply-promo/';
+    return this.http.post(url, payload);
+  }
+
+  validateStock(payload: any): Observable<any> {
+    const url = this.baseUrl + 'cart/validate-stock/';
+    return this.http.post(url, payload);
+  }
+
   createOrder(payload: any): Observable<any> {
     const url = this.baseUrl + 'order/';
     return this.http.post(url, payload);

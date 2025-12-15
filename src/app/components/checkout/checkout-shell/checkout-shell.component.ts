@@ -21,6 +21,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { CartAction as CActions } from '../../../state/cart/store/cart.actions';
 import { take } from 'rxjs/operators';
 import { Router } from '@angular/router';
+import { CartService } from '../../../state/cart/service/cart.service';
 
 @Component({
   standalone: true,
@@ -32,6 +33,7 @@ import { Router } from '@angular/router';
 export class CheckoutShellComponent {
   private store = inject(Store);
   private actions$ = inject(Actions);
+  private cartService = inject(CartService);
   private router = inject(Router);
 
   step = 1;
@@ -149,21 +151,38 @@ export class CheckoutShellComponent {
   }
 
   applyCoupon() {
-    // dispatch coupon application and re-validate cart totals with coupon
-    this.store.dispatch(CartAction.applyCoupon({ code: String(this.couponCode || '').trim() }));
-    // show toast (optimistic)
-    try {
-      this.toast.show(`Applied coupon ${this.couponCode}`);
-    } catch (e) {}
+    const code = String(this.couponCode || '').trim();
+    if (!code) return;
     let currentItems: any[] = [];
     this.items$.pipe(take(1)).subscribe((it) => (currentItems = it || []));
-    this.store.dispatch(
-      CartAction.validateCart({
-        items: currentItems,
-        coupon: this.couponCode || undefined,
-        shippingMethod: this.selectedShipping,
-      }),
-    );
+    const apiItems = (currentItems || []).map((it: any) => ({
+      product_id: it?.product?.id ?? it.id,
+      quantity: it.quantity,
+    }));
+    this.cartService
+      .applyPromo({ items: apiItems, code, shippingMethod: this.selectedShipping })
+      .subscribe(
+        (res) => {
+          this.lastSummary = {
+            items: res.items || currentItems,
+            subtotal: res.itemsTotal ?? res.subtotal,
+            discounts: res.discount ?? res.discounts,
+            shipping: res.shipping,
+            tax: res.taxes ?? res.tax,
+            total: res.grandTotal ?? res.total,
+            coupon: { code, applied: res.appliedPromos || [] },
+          };
+          try {
+            this.toast.show(`Applied coupon ${code}`);
+          } catch (e) {}
+          this.store.dispatch(CartAction.applyCoupon({ code }));
+        },
+        (err) => {
+          try {
+            this.toast.show('Failed to apply coupon');
+          } catch (e) {}
+        },
+      );
   }
 
   removeCoupon() {
@@ -210,14 +229,13 @@ export class CheckoutShellComponent {
       }),
     );
 
-    // wait for validate result, then if all items available create the order
+    // wait for validate result, then check stock explicitly via API before creating order
     this.actions$
       .pipe(ofType(CActions.validateCartSuccess), take(1))
       .subscribe(({ summary }: any) => {
-        // check for unavailable items
+        // check for unavailable items from summary first
         const unavailable = (summary.items || []).some((i: any) => !i.available);
         if (unavailable) {
-          // show toast + stop
           try {
             this.toast.show('Some items are unavailable or exceed stock. Adjust your cart.');
           } catch (e) {}
@@ -225,41 +243,61 @@ export class CheckoutShellComponent {
           return;
         }
 
-        // build order payload from validated data (prefer server amounts)
-        const payload: any = { items: currentItems, address: this.address };
-        if (summary?.coupon?.code) payload.coupon = summary.coupon.code;
-        else if (this.couponCode) payload.coupon = this.couponCode;
-        if (this.selectedShipping) payload.shippingMethod = this.selectedShipping;
+        // call stock validation endpoint to be extra sure
+        const apiItems = (currentItems || []).map((it: any) => ({
+          product_id: it?.product?.id ?? it.id,
+          quantity: it.quantity,
+        }));
+        this.cartService.validateStock({ items: apiItems }).subscribe(
+          () => {
+            // build order payload from validated data (prefer server amounts)
+            const payload: any = { items: currentItems, address: this.address };
+            if (summary?.coupon?.code) payload.coupon = summary.coupon.code;
+            else if (this.couponCode) payload.coupon = this.couponCode;
+            if (this.selectedShipping) payload.shippingMethod = this.selectedShipping;
 
-        // dispatch createOrder
-        this.store.dispatch(CartAction.createOrder({ payload }));
+            // dispatch createOrder
+            this.store.dispatch(CartAction.createOrder({ payload }));
 
-        // wait for create result
-        this.actions$.pipe(ofType(CActions.createOrderSuccess), take(1)).subscribe(({ order }) => {
-          this.processing = false;
-          this.orderResult = order;
-          this.step = 3;
-          // clear cart and persist
-          this.store.dispatch(CartAction.clearCart());
-          try {
-            localStorage.setItem('checkout_address', JSON.stringify(this.address));
-          } catch (e) {
-            // ignore
-          }
-          try {
-            this.toast.show(`Order ${order.id} confirmed`);
-          } catch (e) {}
-        });
+            // wait for create result
+            this.actions$
+              .pipe(ofType(CActions.createOrderSuccess), take(1))
+              .subscribe(({ order }) => {
+                this.processing = false;
+                this.orderResult = order;
+                this.step = 3;
+                // clear cart and persist
+                this.store.dispatch(CartAction.clearCart());
+                try {
+                  localStorage.setItem('checkout_address', JSON.stringify(this.address));
+                } catch (e) {
+                  // ignore
+                }
+                try {
+                  this.toast.show(`Order ${order.id} confirmed`);
+                } catch (e) {}
+              });
 
-        this.actions$
-          .pipe(ofType(CActions.createOrderFailure), take(1))
-          .subscribe(({ error }: any) => {
-            this.processing = false;
+            this.actions$
+              .pipe(ofType(CActions.createOrderFailure), take(1))
+              .subscribe(({ error }: any) => {
+                this.processing = false;
+                try {
+                  this.toast.show('Failed to place order. Please try again.');
+                } catch (e) {}
+                this.orderResult = null;
+              });
+          },
+          (stockErr) => {
             try {
-              this.toast.show('Failed to place order. Please try again.');
+              const details =
+                stockErr?.error?.issues?.map((i: any) => i.message).join('; ') ||
+                'Stock validation failed';
+              this.toast.show(`Stock error: ${details}`);
             } catch (e) {}
-            this.orderResult = null;
-          });
+            this.processing = false;
+          },
+        );
       });
 
     // handle validation failure
