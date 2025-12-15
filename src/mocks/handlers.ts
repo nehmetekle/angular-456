@@ -4,6 +4,66 @@ import { products } from './data';
 import { paginate, avgRating } from './utils';
 
 const API = '/api';
+// in-memory mock user and orders (shared by handlers below)
+const mockUser = {
+  id: 'user-1',
+  username: 'jdoe',
+  email: 'jdoe@example.com',
+  fullName: 'John Doe',
+  defaultAddress: { line1: '123 Main St', city: 'Paris', postal: '75001', country: 'France' },
+  preferences: { newsletter: true, defaultMinRating: 3 },
+} as any;
+
+// create two mock orders
+const orders = [
+  {
+    id: 'ORD-1001',
+    created_at: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
+    status: 'processing',
+    subtotal: 29.7,
+    tax: 5.94,
+    shipping: 4.9,
+    discounts: 0,
+    total: 40.54,
+    items: [
+      {
+        product_id: 1,
+        name: products[0].name,
+        unit_price: products[0].price,
+        quantity: 2,
+        line_total: +(products[0].price * 2).toFixed(2),
+      },
+      {
+        product_id: 3,
+        name: products[2].name,
+        unit_price: products[2].price,
+        quantity: 1,
+        line_total: +(products[2].price * 1).toFixed(2),
+      },
+    ],
+    address: { line1: '123 Main St', city: 'Paris', postal: '75001', country: 'France' },
+  },
+  {
+    id: 'ORD-1002',
+    created_at: new Date(Date.now() - 20 * 24 * 3600 * 1000).toISOString(),
+    status: 'delivered',
+    subtotal: 12.0,
+    tax: 2.4,
+    shipping: 0,
+    discounts: 0,
+    total: 14.4,
+    items: [
+      {
+        product_id: 5,
+        name: products[4].name,
+        unit_price: products[4].price,
+        quantity: 2,
+        line_total: +(products[4].price * 2).toFixed(2),
+      },
+    ],
+    address: { line1: '123 Main St', city: 'Paris', postal: '75001', country: 'France' },
+  },
+];
 
 export const handlers = [
   // Auth: POST /api/auth/token/ -> { access, refresh }
@@ -16,6 +76,62 @@ export const handlers = [
       },
       { status: 200 },
     );
+  }),
+
+  // GET /api/me/
+  http.get(`${API}/me/`, async () => {
+    return HttpResponse.json(
+      {
+        ...mockUser,
+        orders: orders.map((o) => ({
+          id: o.id,
+          total: o.total,
+          created_at: o.created_at,
+          status: o.status,
+        })),
+      },
+      { status: 200 },
+    );
+  }),
+
+  // PATCH /api/me/
+  http.patch(`${API}/me/`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as any;
+    // merge simple fields
+    if (body.fullName !== undefined) mockUser.fullName = body.fullName;
+    if (body.preferences !== undefined)
+      mockUser.preferences = { ...mockUser.preferences, ...body.preferences };
+    return HttpResponse.json(
+      {
+        ...mockUser,
+        orders: orders.map((o) => ({
+          id: o.id,
+          total: o.total,
+          created_at: o.created_at,
+          status: o.status,
+        })),
+      },
+      { status: 200 },
+    );
+  }),
+
+  // GET /api/me/orders/
+  http.get(`${API}/me/orders/`, async () => {
+    const list = orders.map((o) => ({
+      id: o.id,
+      total: o.total,
+      created_at: o.created_at,
+      status: o.status,
+    }));
+    return HttpResponse.json(list, { status: 200 });
+  }),
+
+  // GET /api/orders/:id/
+  http.get(`${API}/orders/:id/`, async ({ params }) => {
+    const id = String(params['id']);
+    const found = orders.find((o) => o.id === id);
+    if (!found) return HttpResponse.json({ detail: 'Not found.' }, { status: 404 });
+    return HttpResponse.json(found, { status: 200 });
   }),
 
   // Auth refresh: POST /api/auth/token/refresh/ -> { access }

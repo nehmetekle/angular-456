@@ -1,0 +1,60 @@
+.account-sidenav {
+  width: 220px;
+  padding: 12px;
+  border-right: 1px solid #eef2ff;
+}
+.account-sidenav .user-box {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0 12px 0;
+}
+.account-sidenav .avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #1976d2;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.account-sidenav .meta .name {
+  font-weight: 700;
+}
+.account-sidenav .meta .email {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+.account-sidenav .side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+.account-sidenav .side-nav a {
+  padding: 8px 10px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #0f1724;
+  font-weight: 600;
+}
+.account-sidenav .side-nav a.active,
+.account-sidenav .side-nav a[aria-current='true'] {
+  background: #1976d2;
+  color: #fff;
+}
+.account-sidenav .not-auth {
+  padding: 8px;
+  background: #fff7e6;
+  border-radius: 6px;
+}
+
+@media (max-width: 720px) {
+  .account-sidenav {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #eef2ff;
+  }
+}

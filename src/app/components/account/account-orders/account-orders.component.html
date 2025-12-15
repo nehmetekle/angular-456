@@ -1,0 +1,85 @@
+<div class="account-page">
+  <app-account-sidenav></app-account-sidenav>
+  <div class="account-content">
+    <div class="account-orders">
+      <h2>My Orders</h2>
+      <ng-container *ngIf="isAuthenticated$ | async; else notAuth">
+        <ul class="orders-list">
+          <li *ngFor="let o of orders$ | async" class="order-card">
+            <div class="order-meta">
+              <div>
+                <a [routerLink]="['/app', 'account', 'orders', o.id]" class="order-id">{{
+                  o.id
+                }}</a>
+                <div class="muted">{{ o.created_at | date }} — {{ o.status }}</div>
+              </div>
+              <div class="order-summary">{{ o.total | currency }}</div>
+            </div>
+            <div class="order-actions">
+              <button class="btn" (click)="openOrder(o.id)">Details</button>
+            </div>
+          </li>
+        </ul>
+
+        <!-- Modal popup for order details -->
+        <div class="modal-backdrop" *ngIf="showModal">
+          <div class="modal" role="dialog" aria-modal="true">
+            <ng-container *ngIf="selectedOrder$ | async as so; else loading">
+              <div class="modal-header">
+                <div>
+                  <h3>Order {{ so.id }}</h3>
+                  <div class="modal-subtitle">{{ so.created_at | date: 'medium' }}</div>
+                </div>
+                <div class="modal-actions">
+                  <span class="order-status-badge" [ngClass]="so.status">{{ so.status }}</span>
+                  <div class="actions-row">
+                    <button class="btn-secondary" (click)="print()">Print</button>
+                    <button class="btn-primary">Reorder</button>
+                  </div>
+                </div>
+                <button class="modal-close" (click)="closeModal()">✕</button>
+              </div>
+
+              <div class="modal-body">
+                <h4>Items</h4>
+                <div class="modal-items">
+                  <div *ngFor="let it of so.items" class="modal-item">
+                    <div class="item-thumb">{{ it.name.charAt(0) }}</div>
+                    <div class="item-details">
+                      <div class="item-name">{{ it.name }}</div>
+                      <div class="item-meta">
+                        {{ it.quantity }} × {{ it.unit_price | currency }}
+                      </div>
+                    </div>
+                    <div class="item-price">{{ it.line_total | currency }}</div>
+                  </div>
+                </div>
+
+                <div class="amounts">
+                  <div>Subtotal: {{ so.subtotal | currency }}</div>
+                  <div>Tax: {{ so.tax | currency }}</div>
+                  <div>Shipping: {{ so.shipping | currency }}</div>
+                  <div>Discounts: {{ so.discounts | currency }}</div>
+                  <div class="total">Total: {{ so.total | currency }}</div>
+                </div>
+
+                <h4>Shipping Address</h4>
+                <div>
+                  {{ so.address?.line1 }}, {{ so.address?.city }} {{ so.address?.postal }},
+                  {{ so.address?.country }}
+                </div>
+              </div>
+            </ng-container>
+            <ng-template #loading>
+              <div>Loading…</div>
+            </ng-template>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #notAuth>
+        <div class="not-auth">Please log in to view your orders.</div>
+      </ng-template>
+    </div>
+  </div>
+</div>

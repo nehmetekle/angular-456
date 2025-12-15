@@ -1,0 +1,30 @@
+<ng-container *ngIf="isAuthenticated$ | async; else notAuth">
+  <div class="order-detail" *ngIf="order$ | async as o">
+    <h2>Order {{ o.id }}</h2>
+    <div>Status: {{ o.status }}</div>
+    <div>Date: {{ o.created_at | date: 'medium' }}</div>
+    <h3>Items</h3>
+    <ul>
+      <li *ngFor="let it of o.items">
+        {{ it.name }} — {{ it.quantity }} × {{ it.unit_price | currency }} =
+        {{ it.line_total | currency }}
+      </li>
+    </ul>
+    <div>Subtotal: {{ o.subtotal | currency }}</div>
+    <div>Tax: {{ o.tax | currency }}</div>
+    <div>Shipping: {{ o.shipping | currency }}</div>
+    <div>Discounts: {{ o.discounts | currency }}</div>
+    <div>
+      <strong>Total: {{ o.total | currency }}</strong>
+    </div>
+    <h4>Shipping Address</h4>
+    <div>
+      {{ o.address?.line1 }}, {{ o.address?.city }} {{ o.address?.postal }},
+      {{ o.address?.country }}
+    </div>
+  </div>
+</ng-container>
+
+<ng-template #notAuth>
+  <div class="not-auth">Please log in to view this order.</div>
+</ng-template>

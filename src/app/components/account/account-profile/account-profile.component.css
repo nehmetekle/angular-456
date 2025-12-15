@@ -1,0 +1,109 @@
+.account-profile {
+  max-width: 720px;
+}
+.account-profile .page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 1rem;
+}
+.account-profile h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #0f1724;
+}
+.account-profile .profile-card {
+  background: #fff;
+  border: 1px solid rgba(15, 23, 36, 0.04);
+  padding: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 8px 18px rgba(15, 23, 36, 0.04);
+}
+.account-profile .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.account-profile .form-row {
+  display: flex;
+  flex-direction: column;
+}
+.account-profile label {
+  font-size: 0.85rem;
+  color: #334155;
+  margin-bottom: 6px;
+}
+.account-profile input,
+.account-profile select {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #e6eef8;
+  background: #fff;
+}
+.account-profile .actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.account-profile .btn {
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-weight: 700;
+}
+.account-profile .btn.primary {
+  background: #1976d2;
+  color: #fff;
+}
+.account-profile .btn.ghost {
+  background: transparent;
+  color: #0f1724;
+  border-color: rgba(15, 23, 36, 0.04);
+}
+.account-profile label {
+  display: block;
+  margin: 8px 0;
+}
+.account-profile fieldset {
+  margin: 12px 0;
+  padding: 8px;
+}
+.error {
+  color: red;
+}
+
+.not-auth {
+  padding: 1rem;
+  background: #fff7e6;
+  border: 1px solid #ffe5b4;
+  border-radius: 6px;
+}
+.account-profile form {
+  background: #fff;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #eef2ff;
+}
+.account-profile input,
+.account-profile select {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+}
+
+/* layout when sidenav present */
+.account-page {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.account-content {
+  flex: 1;
+}
+
+@media (max-width: 720px) {
+  .account-page {
+    flex-direction: column;
+  }
+}

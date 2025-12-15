@@ -34,6 +34,15 @@ nav a[mat-button] {
   gap: 0.5rem;
 }
 
+/* Account icon-only link tweaks */
+.account-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+}
+
 nav a:hover,
 nav a:focus-visible {
   background: rgba(0, 0, 0, 0.04);

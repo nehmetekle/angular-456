@@ -1,0 +1,44 @@
+<div class="account-page">
+  <app-account-sidenav></app-account-sidenav>
+  <div class="account-content">
+    <div class="account-profile">
+      <h2>My Profile</h2>
+      <div *ngIf="loading$ | async">Loading…</div>
+      <div *ngIf="error$ | async as err" class="error">Error: {{ err | json }}</div>
+
+      <ng-container *ngIf="isAuthenticated$ | async; else notAuth">
+        <form *ngIf="model" (ngSubmit)="save()">
+          <label>
+            Full name:
+            <input name="fullName" [(ngModel)]="model.fullName" />
+          </label>
+
+          <fieldset>
+            <legend>Preferences</legend>
+            <label>
+              <input type="checkbox" name="newsletter" [(ngModel)]="model.preferences.newsletter" />
+              Subscribe to newsletter
+            </label>
+            <label>
+              Default min rating:
+              <select name="defaultMinRating" [(ngModel)]="model.preferences.defaultMinRating">
+                <option [value]="0">Any</option>
+                <option [value]="1">1+</option>
+                <option [value]="2">2+</option>
+                <option [value]="3">3+</option>
+                <option [value]="4">4+</option>
+                <option [value]="5">5</option>
+              </select>
+            </label>
+          </fieldset>
+
+          <button type="submit">Save</button>
+        </form>
+      </ng-container>
+
+      <ng-template #notAuth>
+        <div class="not-auth">Please log in to view your profile.</div>
+      </ng-template>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+<aside class="account-sidenav">
+  <ng-container *ngIf="isAuthenticated$ | async; else anon">
+    <div class="user-box" *ngIf="user$ | async as u">
+      <div class="avatar">
+        {{ u?.fullName ? u.fullName.charAt(0) || 'U' : u?.username?.charAt(0) || 'U' }}
+      </div>
+      <div class="meta">
+        <div class="name">{{ u?.fullName || u?.username }}</div>
+        <div class="email">{{ u?.email }}</div>
+      </div>
+    </div>
+    <nav class="side-nav">
+      <a routerLink="/app/account/profile" routerLinkActive="active">Profile</a>
+      <a routerLink="/app/account/orders" routerLinkActive="active">Orders</a>
+    </nav>
+  </ng-container>
+
+  <ng-template #anon>
+    <div class="not-auth">Please log in to access account pages.</div>
+  </ng-template>
+</aside>

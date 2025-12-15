@@ -58,6 +58,30 @@ export const routes: Routes = [
           ),
         canActivate: [AuthGuard],
       },
+      {
+        path: 'account/profile',
+        loadComponent: () =>
+          import('./components/account/account-profile/account-profile.component').then(
+            (m) => m.AccountProfileComponent,
+          ),
+        canActivate: [AuthGuard],
+      },
+      {
+        path: 'account/orders',
+        loadComponent: () =>
+          import('./components/account/account-orders/account-orders.component').then(
+            (m) => m.AccountOrdersComponent,
+          ),
+        canActivate: [AuthGuard],
+      },
+      {
+        path: 'account/orders/:id',
+        loadComponent: () =>
+          import('./components/account/order-detail/order-detail.component').then(
+            (m) => m.OrderDetailComponent,
+          ),
+        canActivate: [AuthGuard],
+      },
       { path: 'shop/rating', component: ProductRatingPageComponent, canActivate: [AuthGuard] },
       // { path: '', redirectTo: 'shop/products', pathMatch: 'full' }
     ],
