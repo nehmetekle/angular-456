@@ -8,7 +8,10 @@ import { AdminService } from '../service/admin.service';
 export class AdminEffects {
   loadStats$: any;
 
-  constructor(private actions$: Actions, private adminService: AdminService) {
+  constructor(
+    private actions$: Actions,
+    private adminService: AdminService,
+  ) {
     this.loadStats$ = createEffect(() =>
       this.actions$.pipe(
         ofType(AdminAction.loadAdminStats),

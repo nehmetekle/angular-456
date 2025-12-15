@@ -540,7 +540,12 @@ export const handlers = [
     });
 
     const topProducts = Object.keys(map)
-      .map((k) => ({ productId: k, name: map[Number(k)].name, sold: map[Number(k)].sold, revenue: +map[Number(k)].revenue.toFixed(2) }))
+      .map((k) => ({
+        productId: k,
+        name: map[Number(k)].name,
+        sold: map[Number(k)].sold,
+        revenue: +map[Number(k)].revenue.toFixed(2),
+      }))
       .sort((a, b) => b.sold - a.sold)
       .slice(0, 10);
 
@@ -548,8 +553,17 @@ export const handlers = [
       .slice()
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
       .slice(0, 10)
-      .map((o) => ({ id: o.id, user: mockUser.username, total: o.total, createdAt: o.created_at, status: o.status }));
+      .map((o) => ({
+        id: o.id,
+        user: mockUser.username,
+        total: o.total,
+        createdAt: o.created_at,
+        status: o.status,
+      }));
 
-    return HttpResponse.json({ totalUsers, totalOrders, totalRevenue, topProducts, recentOrders }, { status: 200 });
+    return HttpResponse.json(
+      { totalUsers, totalOrders, totalRevenue, topProducts, recentOrders },
+      { status: 200 },
+    );
   }),
 ];

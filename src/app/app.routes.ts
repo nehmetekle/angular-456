@@ -87,5 +87,11 @@ export const routes: Routes = [
       // { path: '', redirectTo: 'shop/products', pathMatch: 'full' }
     ],
   },
-  { path: 'admin/dashboard', loadComponent: () => import('./components/admin/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent) },
+  {
+    path: 'admin/dashboard',
+    loadComponent: () =>
+      import('./components/admin/admin-dashboard/admin-dashboard.component').then(
+        (m) => m.AdminDashboardComponent,
+      ),
+  },
 ];

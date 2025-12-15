@@ -35,7 +35,9 @@ export class AppPlaceholderComponent {
   isLoading$: Observable<boolean> = this.store.select(selectAuthLoading);
   cartCount$: Observable<number> = this.store.select(selectCartCount);
   wishlistCount$: Observable<number> = this.store.select(selectWishlistCount as any);
-  isAdmin$: Observable<boolean> = this.store.select(selectUser as any).pipe(map((u: any) => !!u && (u.username === 'jdoe' || u.email === 'jdoe@example.com')));
+  isAdmin$: Observable<boolean> = this.store
+    .select(selectUser as any)
+    .pipe(map((u: any) => !!u && (u.username === 'jdoe' || u.email === 'jdoe@example.com')));
 
   constructor() {
     // pulse the cart badge when the count changes

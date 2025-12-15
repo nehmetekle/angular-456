@@ -3,7 +3,11 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { loadAdminStats } from '../../../state/admin/store/admin.actions';
-import { selectAdminStats, selectAdminLoading, selectAdminError } from '../../../state/admin/store/admin.selectors';
+import {
+  selectAdminStats,
+  selectAdminLoading,
+  selectAdminError,
+} from '../../../state/admin/store/admin.selectors';
 import { Observable } from 'rxjs';
 
 @Component({
