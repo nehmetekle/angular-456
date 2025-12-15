@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { CartAction } from './cart.actions';
 import { CartService } from '../service/cart.service';
+import { UserAction } from '../../user/store/user.actions';
+import { loadAdminStats } from '../../admin/store/admin.actions';
 import { mergeMap, map, catchError, of, tap, take, debounceTime } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { selectCartState } from './cart.selectors';
@@ -40,9 +42,27 @@ export class CartEffects {
         }));
         const apiPayload = { ...payload, items };
         return this.cartService.createOrder(apiPayload).pipe(
-          map((res: any) => CartAction.createOrderSuccess({ order: res })),
+          map((res: any) => {
+            try {
+              console.log('[CartEffects] createOrder response', res);
+            } catch (e) {}
+            return CartAction.createOrderSuccess({ order: res });
+          }),
           catchError((error) => of(CartAction.createOrderFailure({ error }))),
         );
+      }),
+    ),
+  );
+
+  // After a successful order, refresh user orders and admin stats so UI reflects new data
+  createOrderSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CartAction.createOrderSuccess),
+      mergeMap(() => {
+        try {
+          console.log('[CartEffects] dispatching loadOrders and loadAdminStats');
+        } catch (e) {}
+        return [UserAction.loadOrders(), loadAdminStats()];
       }),
     ),
   );

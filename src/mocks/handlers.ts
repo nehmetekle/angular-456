@@ -505,6 +505,38 @@ export const handlers = [
       estimated_delivery: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     };
 
+    // build items with names and unit prices for order record
+    const itemsDetailed = (items || []).map((it) => {
+      const p = products.find((x) => x.id === Number(it.product_id));
+      const unit_price = p ? p.price : 0;
+      const qty = Number(it.quantity) || 0;
+      return {
+        product_id: Number(it.product_id),
+        name: p ? p.name : `#${it.product_id}`,
+        unit_price,
+        quantity: qty,
+        line_total: +(unit_price * qty).toFixed(2),
+      };
+    });
+
+    const orderWithItems = {
+      ...order,
+      items: itemsDetailed,
+      address: body.address || mockUser.defaultAddress,
+    };
+
+    // persist this mock order so GET /me/orders and admin stats reflect it
+    try {
+      orders.push(orderWithItems);
+      try {
+        // log in the browser console (MSW runs in the browser worker)
+        // eslint-disable-next-line no-console
+        console.log('[MSW] Order persisted:', orderWithItems.id);
+      } catch (e) {}
+    } catch (e) {
+      // ignore push errors
+    }
+
     // Decrement stock for purchased items so subsequent requests reflect new inventory
     try {
       items.forEach((it) => {
@@ -518,7 +550,7 @@ export const handlers = [
       // ignore mutation errors in mock
     }
 
-    return HttpResponse.json(order, { status: 201 });
+    return HttpResponse.json(orderWithItems, { status: 201 });
   }),
 
   // Admin stats: GET /api/admin/stats/ -> global metrics for dashboard
@@ -561,6 +593,10 @@ export const handlers = [
         status: o.status,
       }));
 
+    try {
+      // eslint-disable-next-line no-console
+      console.log('[MSW] Admin stats computed: totalOrders=', totalOrders);
+    } catch (e) {}
     return HttpResponse.json(
       { totalUsers, totalOrders, totalRevenue, topProducts, recentOrders },
       { status: 200 },

@@ -14,7 +14,7 @@
   </div>
 
   <ul class="products-list">
-    <li *ngFor="let p of products$ | async" class="product-item">
+    <li *ngFor="let p of products$ | async; trackBy: trackById" class="product-item">
       <div class="product-card" [class.animate]="recentlyAddedId === p.id">
         <div class="product-image">
           <a [routerLink]="['/app/shop/products', p.id]"

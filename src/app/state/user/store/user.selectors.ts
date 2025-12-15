@@ -22,3 +22,9 @@ export const selectSelectedOrder = createSelector(
   selectUserState,
   (s: any) => s.selectedOrder ?? null,
 );
+
+// selector factory: orders by status
+export const selectOrdersByStatus = (status: string) =>
+  createSelector(selectUserOrders, (orders: any[]) =>
+    (orders || []).filter((o) => String(o.status) === String(status)),
+  );

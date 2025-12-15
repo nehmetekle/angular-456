@@ -53,7 +53,7 @@
       </div>
 
       <ul class="reviews-list">
-        <li *ngFor="let r of reviewsFiltered$ | async">
+        <li *ngFor="let r of reviewsFiltered$ | async; trackBy: trackByReview">
           <div class="avatar">{{ initials(r) }}</div>
           <div>
             <div class="r-head">

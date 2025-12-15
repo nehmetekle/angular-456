@@ -1,8 +1,9 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WishlistButtonComponent } from '../../wishlist/wishlist-button/wishlist-button.component';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ProductService } from '../../../state/products/service/product.service';
 import { Store } from '@ngrx/store';
 import { loadReviews, addReview } from '../../../state/reviews/store/reviews.actions';
@@ -24,14 +25,21 @@ import { ProductsAction } from '../../../state/products/store/products.actions';
   imports: [CommonModule, RouterModule, WishlistButtonComponent, FormsModule],
   templateUrl: './product-details.component.html',
   styleUrls: ['./product-details.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductDetailsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private productService = inject(ProductService);
   private store = inject(Store);
   private toast = inject(ToastService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
 
   product: any | null = null;
+  trackByReview(_idx: number, r: any) {
+    return r?.id ?? r?.createdAt ?? (r?.user?.username || r?.comment);
+  }
+
   loading = false;
   error: any = null;
   reviews$!: Observable<any[]>;
@@ -49,12 +57,40 @@ export class ProductDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    if (!id) return;
+    console.log('[ProductDetails] route id=', id);
+    if (!id) {
+      try {
+        this.toast.show('Product not found');
+      } catch {}
+      this.loading = false;
+      // navigate back to products listing
+      try {
+        this.router.navigate(['/app', 'shop', 'products']);
+      } catch {}
+      return;
+    }
     this.loading = true;
+    // safety timer: if no response within 5s, show error
+    const timeout = setTimeout(() => {
+      if (this.loading) {
+        this.loading = false;
+        this.error = { detail: 'Server did not respond in time' };
+        try {
+          this.cdr.markForCheck();
+        } catch {}
+      }
+    }, 5000);
+
+    console.log(`[ProductDetails] fetching product ${id}`);
     this.productService.getProduct(id).subscribe(
       (p: any) => {
+        console.log('[ProductDetails] got product', p && p.id);
+        clearTimeout(timeout);
         this.product = p;
         this.loading = false;
+        try {
+          this.cdr.markForCheck();
+        } catch {}
         try {
           this.store.dispatch(loadReviews({ productId: this.product.id }));
           this.reviews$ = this.store.select(selectReviewsByProduct(this.product.id));
@@ -80,8 +116,14 @@ export class ProductDetailsComponent implements OnInit {
         } catch {}
       },
       (err) => {
+        try {
+          clearTimeout(timeout);
+        } catch {}
         this.error = err;
         this.loading = false;
+        try {
+          this.cdr.markForCheck();
+        } catch {}
       },
     );
   }

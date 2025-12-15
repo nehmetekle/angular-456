@@ -12,12 +12,20 @@ export class AdminEffects {
     private actions$: Actions,
     private adminService: AdminService,
   ) {
+    try {
+      console.log('[AdminEffects] initialized');
+    } catch (e) {}
     this.loadStats$ = createEffect(() =>
       this.actions$.pipe(
         ofType(AdminAction.loadAdminStats),
         mergeMap(() =>
           this.adminService.getStats().pipe(
-            map((stats) => AdminAction.loadAdminStatsSuccess({ stats })),
+            map((stats) => {
+              try {
+                console.log('[AdminEffects] stats received, totalOrders=', stats.totalOrders);
+              } catch (e) {}
+              return AdminAction.loadAdminStatsSuccess({ stats });
+            }),
             catchError((error) => of(AdminAction.loadAdminStatsFailure({ error }))),
           ),
         ),

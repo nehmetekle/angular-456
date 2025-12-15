@@ -41,7 +41,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let o of s.recentOrders">
+          <tr *ngFor="let o of s.recentOrders; trackBy: trackByOrder">
             <td>{{ o.id }}</td>
             <td>{{ o.user }}</td>
             <td>{{ o.total | number: '1.2-2' }} €</td>

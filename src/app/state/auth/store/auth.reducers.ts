@@ -23,12 +23,13 @@ const initialState: AuthState = loadInitialState();
 
 export const authReducer = createReducer(
   initialState,
-  on(AuthAction.login, (state) => ({ ...state, loading: true })),
+  on(AuthAction.login, (state) => ({ ...state, loading: true, error: null })),
   on(AuthAction.loginSuccess, (state, { access, refresh }) => ({
     ...state,
     loading: false,
     access,
     refresh,
+    error: null,
   })),
   on(AuthAction.loginFailure, (state, { error }) => ({ ...state, loading: false, error })),
   on(AuthAction.refreshSuccess, (state, { access }) => ({ ...state, access })),

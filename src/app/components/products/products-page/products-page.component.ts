@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WishlistButtonComponent } from '../../wishlist/wishlist-button/wishlist-button.component';
 import { RouterModule } from '@angular/router';
@@ -24,6 +24,7 @@ import {
   imports: [CommonModule, RouterModule, WishlistButtonComponent],
   templateUrl: './products-page.component.html',
   styleUrls: ['./products-page.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductsPageComponent implements OnInit {
   private store = inject(Store);
@@ -92,5 +93,9 @@ export class ProductsPageComponent implements OnInit {
   changePageSize(size: number) {
     this.pageSize = size;
     this.loadPage(1);
+  }
+
+  trackById(_idx: number, item: Product) {
+    return item?.id;
   }
 }

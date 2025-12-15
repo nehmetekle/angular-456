@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
@@ -29,6 +29,7 @@ import { CartService } from '../../../state/cart/service/cart.service';
   imports: [CommonModule, FormsModule],
   templateUrl: './checkout-shell.component.html',
   styleUrls: ['./checkout-shell.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckoutShellComponent {
   private store = inject(Store);
@@ -172,10 +173,22 @@ export class CheckoutShellComponent {
             total: res.grandTotal ?? res.total,
             coupon: { code, applied: res.appliedPromos || [] },
           };
-          try {
-            this.toast.show(`Applied coupon ${code}`);
-          } catch (e) {}
-          this.store.dispatch(CartAction.applyCoupon({ code }));
+          const applied =
+            (res.appliedPromos &&
+              Array.isArray(res.appliedPromos) &&
+              res.appliedPromos.length > 0) ||
+            (res.discount && Number(res.discount) > 0) ||
+            res.shipping === 0;
+          if (applied) {
+            try {
+              this.toast.show(`Applied coupon ${code}`);
+            } catch (e) {}
+            this.store.dispatch(CartAction.applyCoupon({ code }));
+          } else {
+            try {
+              this.toast.show(`Coupon ${code} was not applied`);
+            } catch (e) {}
+          }
         },
         (err) => {
           try {

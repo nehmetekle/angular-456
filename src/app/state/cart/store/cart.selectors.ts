@@ -45,3 +45,8 @@ export const selectShippingMethod = createSelector(
   selectCartState,
   (s: any) => s.shippingMethod ?? null,
 );
+
+// memoized selector: total number of items in cart
+export const selectCartTotalItems = createSelector(selectCartItems, (items) =>
+  (items || []).reduce((sum: number, it: any) => sum + Number(it.quantity || 0), 0),
+);

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -10,6 +10,7 @@ import { ToastService } from '../../../services/toast.service';
   standalone: true,
   selector: 'app-wishlist-page',
   imports: [CommonModule, RouterModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wishlist-page">
       <div class="page-header">
@@ -20,7 +21,7 @@ import { ToastService } from '../../../services/toast.service';
       <div *ngIf="items$ | async as items">
         <div *ngIf="items.length > 0; else emptyState">
           <div class="cards">
-            <div class="card" *ngFor="let p of items">
+            <div class="card" *ngFor="let p of items; trackBy: trackById">
               <div class="thumb"><img [src]="p.image || '/assets/avif-test-image.avif'" /></div>
               <div class="info">
                 <div class="name">{{ p.name }}</div>
@@ -138,5 +139,9 @@ export class WishlistPageComponent {
     this.store.dispatch(CartAction.addItem({ product: p, quantity: 1 }));
     this.store.dispatch(WishlistRemove({ productId: p.id }));
     this.toast.show('Added to cart');
+  }
+
+  trackById(_i: number, it: any) {
+    return it?.id;
   }
 }

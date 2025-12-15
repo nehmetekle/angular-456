@@ -15,6 +15,7 @@ import { ProductsAction } from '../../../state/products/store/products.actions';
 import { ToastService } from '../../../services/toast.service';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   standalone: true,
@@ -22,6 +23,7 @@ import { Router } from '@angular/router';
   imports: [CommonModule, FormsModule],
   templateUrl: './cart-page.component.html',
   styleUrls: ['./cart-page.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CartPageComponent {
   private store = inject(Store);

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { loadAdminStats } from '../../../state/admin/store/admin.actions';
@@ -15,6 +15,7 @@ import { Observable } from 'rxjs';
   imports: [CommonModule],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDashboardComponent implements OnInit {
   private store = inject(Store);
@@ -25,5 +26,9 @@ export class AdminDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.dispatch(loadAdminStats());
+  }
+
+  trackByOrder(_i: number, o: any) {
+    return o?.id;
   }
 }

@@ -25,70 +25,20 @@ export const routes: Routes = [
     children: [
       { path: '', component: AppLandingComponent },
       { path: 'login', component: LoginPageComponent },
-      { path: 'shop/products', component: ProductsPageComponent, canActivate: [AuthGuard] },
       {
-        path: 'shop/products/:id',
-        loadComponent: () =>
-          import('./components/products/product-details/product-details.component').then(
-            (m) => m.ProductDetailsComponent,
-          ),
+        path: 'shop',
+        loadChildren: () => import('./shop/shop.module').then((m) => m.ShopModule),
         canActivate: [AuthGuard],
       },
       {
-        path: 'shop/cart',
-        loadComponent: () =>
-          import('./components/cart/cart-page/cart-page.component').then(
-            (m) => m.CartPageComponent,
-          ),
-        canActivate: [AuthGuard],
-      },
-      {
-        path: 'shop/wishlist',
-        loadComponent: () =>
-          import('./components/wishlist/wishlist-page/wishlist-page.component').then(
-            (m) => m.WishlistPageComponent,
-          ),
-        canActivate: [AuthGuard],
-      },
-      {
-        path: 'shop/checkout',
-        loadComponent: () =>
-          import('./components/checkout/checkout-shell/checkout-shell.component').then(
-            (m) => m.CheckoutShellComponent,
-          ),
-        canActivate: [AuthGuard],
-      },
-      {
-        path: 'account/profile',
-        loadComponent: () =>
-          import('./components/account/account-profile/account-profile.component').then(
-            (m) => m.AccountProfileComponent,
-          ),
-        canActivate: [AuthGuard],
-      },
-      {
-        path: 'account/orders',
-        loadComponent: () =>
-          import('./components/account/account-orders/account-orders.component').then(
-            (m) => m.AccountOrdersComponent,
-          ),
-        canActivate: [AuthGuard],
-      },
-      {
-        path: 'account/orders/:id',
-        loadComponent: () =>
-          import('./components/account/order-detail/order-detail.component').then(
-            (m) => m.OrderDetailComponent,
-          ),
+        path: 'account',
+        loadChildren: () => import('./account/account.module').then((m) => m.AccountModule),
         canActivate: [AuthGuard],
       },
       { path: 'shop/rating', component: ProductRatingPageComponent, canActivate: [AuthGuard] },
       {
-        path: 'admin/dashboard',
-        loadComponent: () =>
-          import('./components/admin/admin-dashboard/admin-dashboard.component').then(
-            (m) => m.AdminDashboardComponent,
-          ),
+        path: 'admin',
+        loadChildren: () => import('./admin/admin.module').then((m) => m.AdminModule),
         canActivate: [AuthGuard],
       },
       // admin dashboard (read-only)
