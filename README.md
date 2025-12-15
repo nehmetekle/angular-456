@@ -1,3 +1,55 @@
+**Project Overview**
+
+This repository contains the sample Angular shop used across the exercises.
+
+**Exo 1 & 2 — Brief recap**
+
+- **Exo 1:** Basic storefront and routes, product listing, product details, cart UI, simple auth mock.
+- **Exo 2:** Wishlist and reviews UI, basic state managed with NgRx, mock API handlers for development (MSW-style).
+
+**Exo 3 — New features delivered**
+
+- End-to-end promo, tax, and stock enforcement in the mock API and frontend checkout flow.
+- Order creation persists into the mock server state and decrements product stock.
+- Admin dashboard with global stats and recent orders.
+- Improvements: lazy-loaded feature modules (Shop, Account, Admin), OnPush change detection, trackBy usages, SWR product caching.
+- Storybook: 5 pro-level stories added (UserProfileForm, WishlistButton, ReviewList, PromoSummary, AdminStatsCard) with controls and action handlers.
+
+**Architecture & Structure**
+
+- Modules: App routes lazy-load feature modules (Shop, Account, Admin) to reduce initial bundle.
+- State: NgRx slices for `auth`, `cart`, `products`, `user`, `admin`, `wishlist` (see `src/app/state/` for reducers/selectors/effects).
+- Mock server: `src/mocks/handlers.ts` implements cart promos, stock validation, order creation, and admin stats endpoints.
+
+**Optimizations**
+
+- Lazy loading: feature modules split via Angular Router to create smaller initial bundles.
+- Change detection: OnPush used on heavy components; `ChangeDetectorRef.markForCheck()` applied where async updates require it.
+- Product cache: simple stale-while-revalidate (SWR) implemented in the product service to show cached data immediately and refresh in background.
+- Performance tweaks: trackBy in ngFor lists and memoized selectors for derived state.
+
+**Important technical decisions**
+
+- Wishlist storage: wishlist is stored in the NgRx store (client-side) and persisted to `localStorage` for session persistence; mock server does not own wishlist state.
+- Server of truth for pricing and promos: checkout totals and coupon application logic rely on the mock API response; frontend uses optimistic UI but always reconciles with server totals.
+- Where to find things:
+  - NgRx slices and effects: `src/app/state/`
+  - Mock API handlers: `src/mocks/handlers.ts`
+  - Storybook stories: `src/stories/`
+
+**How to run Storybook**
+
+- Install deps (already in package.json):
+
+```bash
+npm install
+npm run storybook
+```
+
+Open the Storybook preview (default http://localhost:6006) to interact with the stories and actions.
+
+If you want me to adjust wording or include additional file links/line references, tell me which parts to expand.
+
 # MyShop
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.9.
@@ -106,3 +158,28 @@ npm run start -- --port 4201
 If you prefer Storybook to preview components independently, run Storybook in the project if configured (check `package.json` scripts).
 
 If you want me to add a short troubleshooting section (common build/runtime errors and fixes), tell me which errors you've seen and I'll add targeted guidance.
+
+---
+
+## Performance & Architecture changes (summary)
+
+6.1 Feature modules & lazy loading
+
+- `/app/shop/...` is now lazy-loaded via `ShopModule` (routes configured under `src/app/shop`).
+- `/app/account/...` is lazy-loaded via `AccountModule`.
+- `/app/admin/...` is lazy-loaded via `AdminModule`.
+
+  6.2 ChangeDetection & lists
+
+- Key page components use `ChangeDetectionStrategy.OnPush` to reduce change detection work.
+- `trackBy` functions were added for product, review, wishlist and order lists to avoid unnecessary DOM churn.
+
+  6.3 Memoized selectors
+
+- Added `selectCartTotalItems`, `selectWishlistProducts`, and `selectOrdersByStatus(status)` (see selectors under `src/app/state`).
+
+  6.4 Product cache (stale-while-revalidate)
+
+- `ProductService.getProducts()` now returns cached data immediately if available and refetches in background, emitting fresh data when available. Cached entries live for 5 minutes.
+
+See repository code for exact file locations and implementation details.
