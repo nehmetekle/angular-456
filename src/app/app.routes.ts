@@ -83,15 +83,19 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
       },
       { path: 'shop/rating', component: ProductRatingPageComponent, canActivate: [AuthGuard] },
+      {
+        path: 'admin/dashboard',
+        loadComponent: () =>
+          import('./components/admin/admin-dashboard/admin-dashboard.component').then(
+            (m) => m.AdminDashboardComponent,
+          ),
+        canActivate: [AuthGuard],
+      },
       // admin dashboard (read-only)
       // { path: '', redirectTo: 'shop/products', pathMatch: 'full' }
     ],
   },
-  {
-    path: 'admin/dashboard',
-    loadComponent: () =>
-      import('./components/admin/admin-dashboard/admin-dashboard.component').then(
-        (m) => m.AdminDashboardComponent,
-      ),
-  },
+  // top-level admin route removed; admin dashboard now available under /app/admin/dashboard
+  // redirect legacy /admin/dashboard to the nested admin route under /app
+  { path: 'admin/dashboard', redirectTo: '/app/admin/dashboard', pathMatch: 'full' },
 ];
