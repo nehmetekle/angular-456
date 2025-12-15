@@ -17,6 +17,20 @@ const mockUser = {
 // simple wishlist mock: store product ids
 const wishlist = products.slice(1, 3).map((p) => p.id);
 
+// mock reviews per product id
+const reviewsMap: Record<number, Array<any>> = {};
+// seed reviews for first few products
+products.slice(0, 6).forEach((p, idx) => {
+  reviewsMap[p.id] = [
+    {
+      user: { username: 'jdoe' },
+      rating: Math.max(1, Math.min(5, Math.round(avgRating(p.ratings) || 4))),
+      comment: `Great ${p.name} — really enjoyed it.`,
+      createdAt: new Date(Date.now() - (idx + 2) * 86400000).toISOString(),
+    },
+  ];
+});
+
 // create two mock orders
 const orders = [
   {
@@ -201,6 +215,34 @@ export const handlers = [
       { product_id: id, avg_rating: avgRating(p.ratings), count: p.ratings.length },
       { status: 200 },
     );
+  }),
+
+  // GET /api/products/:id/reviews/ -> list reviews
+  http.get(`${API}/products/:id/reviews/`, async ({ params }) => {
+    const id = Number(params['id']);
+    const list = reviewsMap[id] || [];
+    return HttpResponse.json(list, { status: 200 });
+  }),
+
+  // POST /api/products/:id/reviews/ -> create review for current user
+  http.post(`${API}/products/:id/reviews/`, async ({ params, request }) => {
+    const id = Number(params['id']);
+    const body = (await request.json().catch(() => ({}))) as any;
+    const rating = Number(body?.rating);
+    const comment = String(body?.comment || '').slice(0, 1000);
+    if (!rating || rating < 1 || rating > 5) {
+      return HttpResponse.json({ detail: 'Invalid rating' }, { status: 400 });
+    }
+    const entry = {
+      user: { username: mockUser.username },
+      rating,
+      comment,
+      createdAt: new Date().toISOString(),
+    };
+    reviewsMap[id] = reviewsMap[id] || [];
+    // prepend newest
+    reviewsMap[id].unshift(entry);
+    return HttpResponse.json(entry, { status: 201 });
   }),
 
   // Product detail: GET /api/products/:id/ -> full product details

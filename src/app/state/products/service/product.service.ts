@@ -37,4 +37,14 @@ export class ProductService {
     const url = environment.apiBaseUrl + `products/${id}/`;
     return this.http.get(url);
   }
+
+  getReviews(productId: number): Observable<any[]> {
+    const url = environment.apiBaseUrl + `products/${productId}/reviews/`;
+    return this.http.get<any[]>(url);
+  }
+
+  postReview(productId: number, payload: { rating: number; comment: string }) {
+    const url = environment.apiBaseUrl + `products/${productId}/reviews/`;
+    return this.http.post(url, payload);
+  }
 }

@@ -28,5 +28,107 @@
       <div>Average rating: {{ product.avg_rating ?? '-' }}</div>
       <div>Ratings: {{ product.rating_count ?? 0 }}</div>
     </div>
+    <section class="reviews" *ngIf="product">
+      <h3>Customer reviews — Average: {{ averageRating$ | async }}</h3>
+
+      <div class="reviews-controls">
+        <div class="filter">
+          <label
+            >Filter:
+            <select (change)="setFilter($any($event.target).value)" [value]="0">
+              <option [value]="0">All</option>
+              <option *ngFor="let v of [5, 4, 3, 2, 1]" [value]="v">{{ v }}★</option>
+            </select>
+          </label>
+        </div>
+        <div class="sort">
+          <label
+            >Sort:
+            <select (change)="setSort($any($event.target).value)" [value]="'recent'">
+              <option value="recent">Most recent</option>
+              <option value="highest">Highest rated</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <ul class="reviews-list">
+        <li *ngFor="let r of reviewsFiltered$ | async">
+          <div class="avatar">{{ initials(r) }}</div>
+          <div>
+            <div class="r-head">
+              <strong>{{ getDisplayName(r) }}</strong> — <span>{{ r.rating }}⭐</span>
+            </div>
+            <div class="r-body">{{ r.comment }}</div>
+          </div>
+          <div class="r-date">{{ r.createdAt | date: 'short' }}</div>
+        </li>
+      </ul>
+
+      <div class="review-form-wrap">
+        <ng-container *ngIf="isAuthenticated$ | async; else loginNote">
+          <form class="review-form" (submit)="$event.preventDefault(); submitReview()">
+            <label>
+              Rating
+              <div class="star-input">
+                <button
+                  type="button"
+                  class="star"
+                  [class.active]="reviewRating >= 5"
+                  (click)="reviewRating = 5"
+                >
+                  ★
+                </button>
+                <button
+                  type="button"
+                  class="star"
+                  [class.active]="reviewRating >= 4"
+                  (click)="reviewRating = 4"
+                >
+                  ★
+                </button>
+                <button
+                  type="button"
+                  class="star"
+                  [class.active]="reviewRating >= 3"
+                  (click)="reviewRating = 3"
+                >
+                  ★
+                </button>
+                <button
+                  type="button"
+                  class="star"
+                  [class.active]="reviewRating >= 2"
+                  (click)="reviewRating = 2"
+                >
+                  ★
+                </button>
+                <button
+                  type="button"
+                  class="star"
+                  [class.active]="reviewRating >= 1"
+                  (click)="reviewRating = 1"
+                >
+                  ★
+                </button>
+              </div>
+            </label>
+            <label>
+              Comment
+              <textarea [(ngModel)]="reviewText" name="comment" rows="3"></textarea>
+            </label>
+            <div class="actions">
+              <button type="submit">Submit Review</button>
+              <div class="error" *ngIf="addError$ | async as e">
+                Error: {{ e?.detail || e?.message || e }}
+              </div>
+            </div>
+          </form>
+        </ng-container>
+        <ng-template #loginNote>
+          <div class="login-note">Please log in to submit a review.</div>
+        </ng-template>
+      </div>
+    </section>
   </div>
 </div>

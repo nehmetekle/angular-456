@@ -60,6 +60,24 @@
   object-fit: cover;
 }
 
+.product-image a,
+.product-name a {
+  cursor: pointer;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+  text-decoration: none;
+  color: inherit;
+}
+
+.product-name a:hover,
+.product-image a:hover {
+  background: rgba(11, 107, 179, 0.06);
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+
 .product-body {
   padding: 4px 0;
 }
