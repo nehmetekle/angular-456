@@ -23,11 +23,23 @@ import { selectWishlistHas } from '../../../state/wishlist/store/wishlist.select
       }
       .wish-btn.filled {
         color: #e91e63;
-        transform: scale(1.1);
-        transition: transform 0.18s ease;
+        transform: scale(1.06);
+        animation: heart-pop 240ms cubic-bezier(0.2, 0.9, 0.2, 1);
       }
       .wish-btn:not(.filled) {
         color: #777;
+      }
+
+      @keyframes heart-pop {
+        0% {
+          transform: scale(0.9);
+        }
+        60% {
+          transform: scale(1.16);
+        }
+        100% {
+          transform: scale(1.06);
+        }
       }
     `,
   ],

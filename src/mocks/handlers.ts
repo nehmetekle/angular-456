@@ -14,6 +14,9 @@ const mockUser = {
   preferences: { newsletter: true, defaultMinRating: 3 },
 } as any;
 
+// simple wishlist mock: store product ids
+const wishlist = products.slice(1, 3).map((p) => p.id);
+
 // create two mock orders
 const orders = [
   {
@@ -124,6 +127,31 @@ export const handlers = [
       status: o.status,
     }));
     return HttpResponse.json(list, { status: 200 });
+  }),
+
+  // GET /api/me/wishlist/ -> return array of product ids
+  http.get(`${API}/me/wishlist/`, async () => {
+    return HttpResponse.json(wishlist, { status: 200 });
+  }),
+
+  // POST /api/me/wishlist/ -> body: { productId, action: 'add'|'remove' }
+  http.post(`${API}/me/wishlist/`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as any;
+    const id = Number(body?.productId);
+    const action = body?.action || 'toggle';
+    if (!id) return HttpResponse.json({ detail: 'Invalid productId' }, { status: 400 });
+    if (action === 'add') {
+      if (!wishlist.includes(id)) wishlist.push(id);
+    } else if (action === 'remove') {
+      const idx = wishlist.indexOf(id);
+      if (idx !== -1) wishlist.splice(idx, 1);
+    } else {
+      // toggle
+      const idx = wishlist.indexOf(id);
+      if (idx === -1) wishlist.push(id);
+      else wishlist.splice(idx, 1);
+    }
+    return HttpResponse.json({ wishlist }, { status: 200 });
   }),
 
   // GET /api/orders/:id/

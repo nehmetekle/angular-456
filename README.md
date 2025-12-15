@@ -83,6 +83,14 @@ State & persistence
 
 - Cart and wishlist state are persisted to `localStorage` under the keys `cart_state` and `wishlist_state` respectively. Cart updates and validations use mocked APIs (MSW) during development.
 
+Wishlist design (this project)
+
+- Approach: the wishlist is implemented as a dedicated NgRx slice under `src/app/state/wishlist/` (separate from the `user` slice). Reason: wishlist is a UI-centric feature with simple operations (add/remove/toggle) and distinct persistence needs; keeping it separate keeps the `user` model smaller and decouples wishlist updates from user profile flows. This also simplifies optimistic updates and local-only saving during development.
+- Persistence: the wishlist reducer persists to `localStorage` (`wishlist_state`) to survive reloads.
+- MSW endpoints: the development mock server exposes `GET /api/me/wishlist/` (returns product ids) and `POST /api/me/wishlist/` (body: `{ productId, action: 'add'|'remove'|'toggle' }`) to allow optional server sync. These handlers are in `src/mocks/handlers.ts`.
+
+If you'd rather keep the wishlist inside the `user` slice (approach 1 from the assignment), I can switch the implementation and migrate existing state — tell me if you'd prefer that.
+
 Storybook
 
 - This project includes lightweight Storybook components in `src/stories/` for quick visual testing. New stories added include `Cart/Cart Item`, `Cart/Summary`, `Products/Product Details`, and `Wishlist/Page`.

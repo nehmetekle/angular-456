@@ -13,6 +13,7 @@ import { provideEffects } from '@ngrx/effects';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
 import { AuthEffects } from './state/auth/store/auth.effects';
+import { WishlistEffects } from './state/wishlist/store/wishlist.effects';
 import { authInterceptor } from './state/auth/interceptors/auth.interceptor';
 import { ProductsEffects } from './state/products/store/products.effects';
 import { productsReducer } from './state/products/store/products.reducers';
@@ -35,7 +36,7 @@ export const appConfig: ApplicationConfig = {
       wishlist: wishlistReducer,
       user: userReducer,
     }),
-    provideEffects([AuthEffects, ProductsEffects, CartEffects, UserEffects]),
+    provideEffects([AuthEffects, ProductsEffects, CartEffects, UserEffects, WishlistEffects]),
     provideStoreDevtools({ maxAge: 25, logOnly: environment.production }),
   ],
 };
