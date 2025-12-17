@@ -1,6 +1,13 @@
 <div class="product-page">
-  <div *ngIf="loading" class="state-banner">Loading...</div>
-  <div *ngIf="error" class="state-banner error">Error loading product.</div>
+  <div *ngIf="loading" class="product-skeleton">
+    <div class="skeleton media"></div>
+    <div class="skeleton line short"></div>
+    <div class="skeleton line"></div>
+  </div>
+  <div *ngIf="error" class="state-banner error">
+    <div>Error loading product: {{ error?.detail || error?.message || (error | json) }}</div>
+    <button type="button" (click)="retryFetch()">Retry</button>
+  </div>
 
   <div *ngIf="product" class="product-shell">
     <div class="summary-card">

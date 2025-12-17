@@ -6,7 +6,12 @@ const initialState: ProductsState = {};
 
 export const productsReducer = createReducer(
   initialState,
-  on(ProductsAction.loadProducts, (state) => ({ ...state, loading: true })),
+  on(ProductsAction.loadProducts, (state, payload) => ({
+    ...state,
+    loading: true,
+    // keep the last request payload so Retry can re-dispatch it
+    lastRequest: payload,
+  })),
   on(ProductsAction.loadProductsSuccess, (state, { data, count }) => ({
     ...state,
     loading: false,

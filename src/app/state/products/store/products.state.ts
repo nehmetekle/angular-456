@@ -7,4 +7,5 @@ export interface ProductsState {
   error?: any;
   selected?: number | null;
   rating?: number | null;
+  lastRequest?: any;
 }

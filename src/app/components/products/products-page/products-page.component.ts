@@ -1,10 +1,11 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WishlistButtonComponent } from '../../wishlist/wishlist-button/wishlist-button.component';
 import { RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, Subject, debounceTime, distinctUntilChanged, takeUntil, take } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Product } from '../../../state/products/models/product.model';
 import { ProductsAction } from '../../../state/products/store/products.actions';
 import { CartAction } from '../../../state/cart/store/cart.actions';
@@ -16,6 +17,7 @@ import {
   selectProductsCount,
   selectSelectedProduct,
   selectSelectedRating,
+  selectProductsLastRequest,
 } from '../../../state/products/store/products.selectors';
 
 @Component({
@@ -26,9 +28,11 @@ import {
   styleUrls: ['./products-page.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProductsPageComponent implements OnInit {
+export class ProductsPageComponent implements OnInit, OnDestroy {
   private store = inject(Store);
   private toast = inject(ToastService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   products$: Observable<Product[]> = this.store.select(selectProductsData);
   loading$: Observable<boolean> = this.store.select(selectProductsLoading);
@@ -40,12 +44,68 @@ export class ProductsPageComponent implements OnInit {
   // pagination state
   page = 1;
   pageSize = 10;
+  // filters
+  minRating = 0;
+  ordering = '-created_at';
+  private params$ = new Subject<any>();
+  private destroy$ = new Subject<void>();
+  lastRequest$: Observable<any> = this.store.select(selectProductsLastRequest as any);
   totalPages$: Observable<number> = this.count$.pipe(
     map((c) => Math.max(1, Math.ceil(c / this.pageSize))),
   );
 
   ngOnInit(): void {
-    this.loadPage(1);
+    // Listen to query params (Back/Forward should restore state)
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((qp) => {
+      const page = Math.max(1, Number(qp['page'] || 1));
+      const pageSize = Number(qp['pageSize'] || qp['page_size'] || this.pageSize);
+      const minRating =
+        qp['minRating'] != null
+          ? Number(qp['minRating'])
+          : qp['min_rating'] != null
+            ? Number(qp['min_rating'])
+            : this.minRating;
+      const ordering = qp['ordering'] || this.ordering;
+
+      this.page = page;
+      this.pageSize = pageSize || this.pageSize;
+      this.minRating = isNaN(minRating) ? this.minRating : minRating;
+      this.ordering = ordering;
+
+      // dispatch load for restored state
+      this.store.dispatch(
+        ProductsAction.loadProducts({
+          page: this.page,
+          pageSize: this.pageSize,
+          minRating: this.minRating,
+          ordering: this.ordering,
+        }),
+      );
+    });
+
+    // params stream for user-driven filter changes (debounced)
+    this.params$
+      .pipe(
+        debounceTime(360),
+        distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+        takeUntil(this.destroy$),
+      )
+      .subscribe((p) => {
+        // update URL (push history) - leave unspecified keys out
+        const qp: any = {};
+        if (p.page) qp.page = p.page;
+        if (p.pageSize) qp.pageSize = p.pageSize;
+        if (p.minRating != null) qp.minRating = p.minRating;
+        if (p.ordering) qp.ordering = p.ordering;
+        try {
+          this.router.navigate([], { queryParams: qp });
+        } catch {}
+        this.store.dispatch(ProductsAction.loadProducts(p));
+      });
+
+    // initial load if no query params present
+    const initQP = this.route.snapshot.queryParams || {};
+    if (!initQP || Object.keys(initQP).length === 0) this.loadPage(1);
   }
 
   showRating(id: number) {
@@ -77,7 +137,17 @@ export class ProductsPageComponent implements OnInit {
 
   loadPage(page: number) {
     this.page = Math.max(1, page);
-    this.store.dispatch(ProductsAction.loadProducts({ page: this.page, pageSize: this.pageSize }));
+    // immediate dispatch for paging
+    const payload = {
+      page: this.page,
+      pageSize: this.pageSize,
+      minRating: this.minRating,
+      ordering: this.ordering,
+    };
+    try {
+      this.router.navigate([], { queryParams: { page: this.page } });
+    } catch {}
+    this.store.dispatch(ProductsAction.loadProducts(payload));
     // refresh totalPages$ in case pageSize changed
     this.totalPages$ = this.count$.pipe(map((c) => Math.max(1, Math.ceil(c / this.pageSize))));
   }
@@ -92,7 +162,60 @@ export class ProductsPageComponent implements OnInit {
 
   changePageSize(size: number) {
     this.pageSize = size;
-    this.loadPage(1);
+    // page size change should reset to first page and update URL + dispatch after debounce
+    this.page = 1;
+    this.params$.next({
+      page: this.page,
+      pageSize: this.pageSize,
+      minRating: this.minRating,
+      ordering: this.ordering,
+    });
+  }
+
+  // called from template when filters change
+  onMinRatingChange(v: number) {
+    this.minRating = Number(v) || 0;
+    this.page = 1;
+    this.params$.next({
+      page: this.page,
+      pageSize: this.pageSize,
+      minRating: this.minRating,
+      ordering: this.ordering,
+    });
+  }
+
+  onOrderingChange(v: string) {
+    this.ordering = v || '';
+    this.page = 1;
+    this.params$.next({
+      page: this.page,
+      pageSize: this.pageSize,
+      minRating: this.minRating,
+      ordering: this.ordering,
+    });
+  }
+
+  retryLast() {
+    // re-dispatch lastRequest from store if present, otherwise dispatch current params
+    this.lastRequest$.pipe(take(1)).subscribe((r) => {
+      if (r) this.store.dispatch(ProductsAction.loadProducts(r));
+      else
+        this.store.dispatch(
+          ProductsAction.loadProducts({
+            page: this.page,
+            pageSize: this.pageSize,
+            minRating: this.minRating,
+            ordering: this.ordering,
+          }),
+        );
+    });
+  }
+
+  ngOnDestroy(): void {
+    try {
+      this.destroy$.next();
+      this.destroy$.complete();
+    } catch {}
   }
 
   trackById(_idx: number, item: Product) {

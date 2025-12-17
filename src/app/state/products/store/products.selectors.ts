@@ -12,6 +12,10 @@ export const selectProductsData = createSelector(selectProductsState, (s: any) =
 export const selectProductsCount = createSelector(selectProductsState, (s: any) => s.count ?? 0);
 export const selectProductsLoading = createSelector(selectProductsState, (s: any) => !!s.loading);
 export const selectProductsError = createSelector(selectProductsState, (s: any) => s.error ?? null);
+export const selectProductsLastRequest = createSelector(
+  selectProductsState,
+  (s: any) => s.lastRequest ?? null,
+);
 export const selectSelectedProduct = createSelector(
   selectProductsState,
   (s: any) => s.selected ?? null,

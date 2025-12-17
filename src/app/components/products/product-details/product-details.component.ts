@@ -69,8 +69,12 @@ export class ProductDetailsComponent implements OnInit {
       } catch {}
       return;
     }
+    this.fetchProduct(id);
+  }
+
+  fetchProduct(id: number) {
     this.loading = true;
-    // safety timer: if no response within 5s, show error
+    this.error = null;
     const timeout = setTimeout(() => {
       if (this.loading) {
         this.loading = false;
@@ -81,10 +85,8 @@ export class ProductDetailsComponent implements OnInit {
       }
     }, 5000);
 
-    console.log(`[ProductDetails] fetching product ${id}`);
     this.productService.getProduct(id).subscribe(
       (p: any) => {
-        console.log('[ProductDetails] got product', p && p.id);
         clearTimeout(timeout);
         this.product = p;
         this.loading = false;
@@ -126,6 +128,12 @@ export class ProductDetailsComponent implements OnInit {
         } catch {}
       },
     );
+  }
+
+  retryFetch() {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    if (!id) return;
+    this.fetchProduct(id);
   }
 
   addToCart() {
