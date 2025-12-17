@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from '../state/auth/guards/auth.guard';
+import { CheckoutGuard } from '../state/cart/guards/checkout.guard';
 
 const routes: Routes = [
   { path: '', redirectTo: 'products', pathMatch: 'full' },
@@ -40,7 +41,7 @@ const routes: Routes = [
       import('../components/checkout/checkout-shell/checkout-shell.component').then(
         (m) => m.CheckoutShellComponent,
       ),
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, CheckoutGuard],
   },
   {
     path: 'rating',

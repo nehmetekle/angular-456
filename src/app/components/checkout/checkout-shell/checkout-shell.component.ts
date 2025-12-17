@@ -228,10 +228,27 @@ export class CheckoutShellComponent {
   }
 
   confirmOrder() {
-    // First, validate current cart on the server (will also return up-to-date totals)
-    this.processing = true;
+    // Prevent confirming when required info is missing
     let currentItems: any[] = [];
     this.items$.pipe(take(1)).subscribe((it) => (currentItems = it || []));
+    if (!currentItems || currentItems.length === 0) {
+      try {
+        this.toast.show('Your cart is empty. Add items before confirming.');
+      } catch (e) {}
+      return;
+    }
+    // basic address presence check
+    const required = ['name', 'line1', 'city', 'postal', 'country'];
+    const missing = required.some((k) => !this.address || !String(this.address[k] || '').trim());
+    if (missing) {
+      try {
+        this.toast.show('Please complete shipping address before confirming the order.');
+      } catch (e) {}
+      return;
+    }
+
+    // First, validate current cart on the server (will also return up-to-date totals)
+    this.processing = true;
 
     // dispatch validation with coupon and shipping method
     this.store.dispatch(
