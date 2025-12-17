@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-@import "tailwindcss";
+@import 'tailwindcss';
 
 html,
 body {
@@ -25,11 +25,17 @@ body {
 
 body {
   margin: 0;
-  background: radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.12), transparent 28%),
+  background:
+    radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.12), transparent 28%),
     radial-gradient(circle at 80% 0%, rgba(249, 115, 22, 0.1), transparent 26%),
     linear-gradient(180deg, #0a0f1c 0%, #070c16 48%, #050811 100%);
   color: var(--text);
-  font-family: 'Manrope', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  font-family:
+    'Manrope',
+    'Space Grotesk',
+    system-ui,
+    -apple-system,
+    sans-serif;
   letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
 }
