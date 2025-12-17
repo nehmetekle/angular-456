@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 
 import { ProductRatingPageComponent } from './product-rating-page.component';
 
@@ -8,9 +9,9 @@ describe('ProductRatingPageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProductRatingPageComponent]
-    })
-    .compileComponents();
+      imports: [ProductRatingPageComponent],
+      providers: [provideMockStore({})],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ProductRatingPageComponent);
     component = fixture.componentInstance;
