@@ -1,55 +1,86 @@
 <div class="admin-dashboard">
-  <div *ngIf="loading$ | async">Loading…</div>
-  <div *ngIf="error$ | async as err" class="error">Error: {{ err | json }}</div>
+  <div class="header">
+    <div>
+      <p class="eyebrow">Ops overview</p>
+      <h2>Control center</h2>
+      <p class="muted">Track conversions, revenue, and momentum at a glance.</p>
+    </div>
+  </div>
+
+  <div *ngIf="loading$ | async" class="state">Loading...</div>
+  <div *ngIf="error$ | async as err" class="state error">Error: {{ err | json }}</div>
 
   <ng-container *ngIf="stats$ | async as s">
     <div class="cards">
       <div class="card">
-        <div class="label">Total Users</div>
+        <span class="glyph">👥</span>
+        <div class="label">Total users</div>
         <div class="value">{{ s.totalUsers }}</div>
       </div>
       <div class="card">
-        <div class="label">Total Orders</div>
+        <span class="glyph">🧾</span>
+        <div class="label">Total orders</div>
         <div class="value">{{ s.totalOrders }}</div>
       </div>
       <div class="card">
-        <div class="label">Total Revenue</div>
-        <div class="value">{{ s.totalRevenue | number: '1.2-2' }} €</div>
+        <span class="glyph">💳</span>
+        <div class="label">Total revenue</div>
+        <div class="value">{{ s.totalRevenue | number: '1.2-2' }} EUR</div>
       </div>
     </div>
 
     <section class="top-products">
-      <h3>Top Products</h3>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Leaderboard</p>
+          <h3>Top products</h3>
+        </div>
+      </div>
       <ul>
         <li *ngFor="let p of s.topProducts">
-          <strong>{{ p.name }}</strong> — sold: {{ p.sold }}, revenue:
-          {{ p.revenue | number: '1.2-2' }} €
+          <div class="pill">#{{ p.sold }}</div>
+          <div class="name">{{ p.name }}</div>
+          <div class="numbers">
+            <span>Sold: {{ p.sold }}</span>
+            <span>Revenue: {{ p.revenue | number: '1.2-2' }} EUR</span>
+          </div>
         </li>
       </ul>
     </section>
 
     <section class="recent-orders">
-      <h3>Recent Orders</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Order</th>
-            <th>User</th>
-            <th>Total</th>
-            <th>Date</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let o of s.recentOrders; trackBy: trackByOrder">
-            <td>{{ o.id }}</td>
-            <td>{{ o.user }}</td>
-            <td>{{ o.total | number: '1.2-2' }} €</td>
-            <td>{{ o.createdAt | date: 'short' }}</td>
-            <td>{{ o.status }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Pipeline</p>
+          <h3>Recent orders</h3>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>User</th>
+              <th>Total</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let o of s.recentOrders; trackBy: trackByOrder">
+              <td>{{ o.id }}</td>
+              <td>{{ o.user }}</td>
+              <td>{{ o.total | number: '1.2-2' }} EUR</td>
+              <td>{{ o.createdAt | date: 'short' }}</td>
+              <td>
+                <span class="status" [ngClass]="['status-' + (o.status || '').toLowerCase()]">
+                  {{ o.status }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </ng-container>
 </div>

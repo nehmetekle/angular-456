@@ -2,38 +2,51 @@
   <app-account-sidenav></app-account-sidenav>
   <div class="account-content">
     <div class="account-profile">
-      <h2>My Profile</h2>
-      <div *ngIf="loading$ | async">Loading…</div>
-      <div *ngIf="error$ | async as err" class="error">Error: {{ err | json }}</div>
+      <div class="page-header">
+        <div>
+          <h2>My Profile</h2>
+          <div class="muted">Manage preferences and defaults for your account.</div>
+        </div>
+        <div *ngIf="loading$ | async" class="muted">Loading...</div>
+      </div>
+
+      <div *ngIf="error$ | async as err" class="error">Error: {{ formatError(err) }}</div>
 
       <ng-container *ngIf="isAuthenticated$ | async; else notAuth">
-        <form *ngIf="model" (ngSubmit)="save()">
-          <label>
-            Full name:
-            <input name="fullName" [(ngModel)]="model.fullName" />
-          </label>
+        <div class="profile-card" *ngIf="model">
+          <form (ngSubmit)="save()">
+            <div class="form-grid">
+              <label>
+                Full name:
+                <input name="fullName" [(ngModel)]="model.fullName" placeholder="Your full name" />
+              </label>
+            </div>
 
-          <fieldset>
-            <legend>Preferences</legend>
-            <label>
-              <input type="checkbox" name="newsletter" [(ngModel)]="model.preferences.newsletter" />
-              Subscribe to newsletter
-            </label>
-            <label>
-              Default min rating:
-              <select name="defaultMinRating" [(ngModel)]="model.preferences.defaultMinRating">
-                <option [value]="0">Any</option>
-                <option [value]="1">1+</option>
-                <option [value]="2">2+</option>
-                <option [value]="3">3+</option>
-                <option [value]="4">4+</option>
-                <option [value]="5">5</option>
-              </select>
-            </label>
-          </fieldset>
+            <fieldset>
+              <legend>Preferences</legend>
+              <label>
+                <input type="checkbox" name="newsletter" [(ngModel)]="model.preferences.newsletter" />
+                Subscribe to newsletter
+              </label>
+              <label>
+                Default min rating:
+                <select name="defaultMinRating" [(ngModel)]="model.preferences.defaultMinRating">
+                  <option [value]="0">Any</option>
+                  <option [value]="1">1+</option>
+                  <option [value]="2">2+</option>
+                  <option [value]="3">3+</option>
+                  <option [value]="4">4+</option>
+                  <option [value]="5">5</option>
+                </select>
+              </label>
+            </fieldset>
 
-          <button type="submit">Save</button>
-        </form>
+            <div class="actions">
+              <button type="submit" class="btn primary">Save</button>
+              <button type="button" class="btn ghost" (click)="reload()">Reload</button>
+            </div>
+          </form>
+        </div>
       </ng-container>
 
       <ng-template #notAuth>

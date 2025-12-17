@@ -1,20 +1,25 @@
-<div class="product-details">
-  <div *ngIf="loading">Loading…</div>
-  <div *ngIf="error">Error loading product.</div>
-  <div *ngIf="product">
-    <div class="top">
+<div class="product-page">
+  <div *ngIf="loading" class="state-banner">Loading...</div>
+  <div *ngIf="error" class="state-banner error">Error loading product.</div>
+
+  <div *ngIf="product" class="product-shell">
+    <div class="summary-card">
       <div class="image">
         <img [src]="product.image || '/assets/avif-test-image.avif'" alt="{{ product.name }}" />
+        <span class="badge" *ngIf="product.stock as s">
+          <ng-container *ngIf="s > 0">In stock: {{ s }}</ng-container>
+          <ng-container *ngIf="s <= 0">Out of stock</ng-container>
+        </span>
       </div>
       <div class="info">
+        <p class="eyebrow">Product spotlight</p>
         <h2>{{ product.name }}</h2>
         <p class="desc">{{ product.description }}</p>
-        <div class="price">{{ product.price | number: '1.2-2' }} €</div>
+        <div class="price-row">
+          <span class="price">{{ product.price | currency }}</span>
+          <span class="meta-pill">ID #{{ product.id }}</span>
+        </div>
         <div class="actions">
-          <div class="stock" *ngIf="product?.stock as s">
-            <small *ngIf="s > 0" class="in">In stock: {{ s }}</small>
-            <small *ngIf="s <= 0" class="out">Out of stock</small>
-          </div>
           <div class="action-row">
             <app-wishlist-button [product]="product"></app-wishlist-button>
             <button class="add" (click)="addToCart()" [disabled]="(product?.stock ?? 0) <= 0">
@@ -22,28 +27,33 @@
             </button>
           </div>
         </div>
+        <div class="meta">
+          <div>Average rating: {{ product.avg_rating ?? '-' }}</div>
+          <div>Ratings: {{ product.rating_count ?? 0 }}</div>
+        </div>
       </div>
     </div>
-    <div class="meta">
-      <div>Average rating: {{ product.avg_rating ?? '-' }}</div>
-      <div>Ratings: {{ product.rating_count ?? 0 }}</div>
-    </div>
-    <section class="reviews" *ngIf="product">
-      <h3>Customer reviews — Average: {{ averageRating$ | async }}</h3>
 
-      <div class="reviews-controls">
-        <div class="filter">
-          <label
-            >Filter:
+    <section class="reviews" *ngIf="product">
+      <div class="reviews-head">
+        <div>
+          <p class="eyebrow">Reviews</p>
+          <h3>What people are saying</h3>
+          <div class="average">
+            Average: {{ averageRating$ | async }}
+            <span class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span>
+          </div>
+        </div>
+        <div class="reviews-controls">
+          <label>
+            Filter
             <select (change)="setFilter($any($event.target).value)" [value]="0">
               <option [value]="0">All</option>
-              <option *ngFor="let v of [5, 4, 3, 2, 1]" [value]="v">{{ v }}★</option>
+              <option *ngFor="let v of [5, 4, 3, 2, 1]" [value]="v">{{ v }}&#9733;</option>
             </select>
           </label>
-        </div>
-        <div class="sort">
-          <label
-            >Sort:
+          <label>
+            Sort
             <select (change)="setSort($any($event.target).value)" [value]="'recent'">
               <option value="recent">Most recent</option>
               <option value="highest">Highest rated</option>
@@ -57,7 +67,8 @@
           <div class="avatar">{{ initials(r) }}</div>
           <div>
             <div class="r-head">
-              <strong>{{ getDisplayName(r) }}</strong> — <span>{{ r.rating }}⭐</span>
+              <strong>{{ getDisplayName(r) }}</strong>
+              <span class="rating">&#9733; {{ r.rating }}</span>
             </div>
             <div class="r-body">{{ r.comment }}</div>
           </div>
@@ -77,7 +88,7 @@
                   [class.active]="reviewRating >= 5"
                   (click)="reviewRating = 5"
                 >
-                  ★
+                  &#9733;
                 </button>
                 <button
                   type="button"
@@ -85,7 +96,7 @@
                   [class.active]="reviewRating >= 4"
                   (click)="reviewRating = 4"
                 >
-                  ★
+                  &#9733;
                 </button>
                 <button
                   type="button"
@@ -93,7 +104,7 @@
                   [class.active]="reviewRating >= 3"
                   (click)="reviewRating = 3"
                 >
-                  ★
+                  &#9733;
                 </button>
                 <button
                   type="button"
@@ -101,7 +112,7 @@
                   [class.active]="reviewRating >= 2"
                   (click)="reviewRating = 2"
                 >
-                  ★
+                  &#9733;
                 </button>
                 <button
                   type="button"
@@ -109,7 +120,7 @@
                   [class.active]="reviewRating >= 1"
                   (click)="reviewRating = 1"
                 >
-                  ★
+                  &#9733;
                 </button>
               </div>
             </label>

@@ -41,6 +41,26 @@ export class AccountProfileComponent implements OnInit {
     });
   }
 
+  formatError(err: any): string {
+    if (!err) return '';
+    if (err.status === 0) return 'Unable to reach API. Is the backend running?';
+    if (err.error && typeof err.error === 'string' && err.error.includes('<html'))
+      return 'Server responded with HTML. Ensure the API endpoint is available.';
+    if (err.detail) return err.detail;
+    if (err.message) return err.message;
+    if (err.statusText) return err.statusText;
+    if (typeof err === 'string') return err;
+    try {
+      return JSON.stringify(err);
+    } catch {
+      return 'Something went wrong.';
+    }
+  }
+
+  reload() {
+    this.store.dispatch(UserAction.loadUser());
+  }
+
   save() {
     const patch: any = {
       fullName: this.model.fullName,

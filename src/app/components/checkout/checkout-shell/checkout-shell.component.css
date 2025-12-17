@@ -1,7 +1,7 @@
 .checkout-shell {
-  max-width: 820px;
+  max-width: 920px;
   margin: 18px auto;
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
 }
 .steps {
   display: flex;
@@ -9,44 +9,48 @@
   margin-bottom: 16px;
 }
 .step {
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #f3f6fb;
-  color: #334;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
   font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(5, 9, 19, 0.35);
 }
 .step.active {
-  background: #1976d2;
-  color: #fff;
+  background: linear-gradient(145deg, #0ea5e9, #2563eb);
+  color: #04101c;
+  border-color: rgba(14, 165, 233, 0.35);
+  box-shadow: var(--glow);
 }
 .step-panel {
-  background: #fff;
-  border: 1px solid #e8eef8;
-  padding: 16px;
-  border-radius: 8px;
-  box-shadow: 0 6px 20px rgba(8, 30, 60, 0.04);
+  background: linear-gradient(160deg, #0b162a, #0f1d34);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 18px;
+  border-radius: 16px;
+  box-shadow: 0 16px 55px rgba(5, 9, 19, 0.55);
 }
 .shipping-options {
   margin-top: 12px;
   padding: 12px;
-  border-radius: 6px;
-  background: #fbfdff;
-  border: 1px solid #eef6ff;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .shipping-options label {
   display: block;
   margin-bottom: 8px;
 }
 .shipping-help small {
-  color: #666;
+  color: var(--muted);
 }
 .product-details .stock .in,
 .mini-stock .in {
-  color: #2e7d32;
+  color: #7ed57e;
 }
 .product-details .stock .out,
 .mini-stock .out {
-  color: #d32f2f;
+  color: #fca5a5;
 }
 .summary-list {
   list-style: none;
@@ -58,7 +62,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px dashed #eee;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
 }
 .summary-total {
   font-weight: 800;
@@ -80,23 +84,27 @@
 }
 .coupon input {
   padding: 8px;
-  border-radius: 6px;
-  border: 1px solid #dfeaf6;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
 }
 .coupon button {
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
   border: none;
-  background: #1976d2;
-  color: white;
+  background: linear-gradient(145deg, #0ea5e9, #2563eb);
+  color: #04101c;
   cursor: pointer;
+  font-weight: 800;
+  box-shadow: var(--glow);
 }
 .coupon button[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
 }
 .coupon-info small {
-  color: #1976d2;
+  color: #7dd3fc;
   margin-left: 8px;
 }
 .actions {
@@ -107,25 +115,25 @@
 }
 /* button utility */
 .btn {
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
   border: none;
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 800;
 }
 .btn-primary {
-  background: linear-gradient(180deg, #1976d2, #115293);
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(17, 82, 147, 0.12);
+  background: linear-gradient(145deg, #f97316, #ea580c);
+  color: #0b1220;
+  box-shadow: 0 14px 40px rgba(249, 115, 22, 0.35);
 }
 .btn-secondary {
-  background: #f3f6fb;
-  color: #123;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
 }
 .btn-ghost {
   background: transparent;
-  color: #1976d2;
-  border: 1px solid rgba(25, 118, 210, 0.12);
+  color: #7dd3fc;
+  border: 1px solid rgba(14, 165, 233, 0.3);
 }
 
 /* small animation for cart/summary items */
@@ -150,8 +158,13 @@ input[type='text'],
 input {
   width: 100%;
   padding: 8px;
-  border: 1px solid #dfeaf6;
-  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+}
+input::placeholder {
+  color: var(--muted);
 }
 
 /* Panel total area shown at the bottom of each step */
@@ -163,7 +176,7 @@ input {
   align-items: baseline;
 }
 .panel-total .total-label {
-  color: #556;
+  color: var(--muted);
   font-weight: 700;
   margin-right: 8px;
 }
@@ -178,15 +191,16 @@ input {
   grid-template-columns: 1fr 320px;
   gap: 16px;
   padding: 16px;
-  border-radius: 10px;
-  background: #fff;
-  border: 1px solid #e8eef8;
+  border-radius: 16px;
+  background: linear-gradient(150deg, #0b162a, #0f1d34);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 50px rgba(5, 9, 19, 0.55);
 }
 .confirmation-card .conf-section {
   padding: 8px;
-  border-radius: 6px;
-  background: #fbfdff;
-  border: 1px solid #eef6ff;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 .conf-total {
   display: flex;
@@ -196,13 +210,13 @@ input {
   padding: 8px;
 }
 .conf-total .total-label {
-  color: #666;
+  color: var(--muted);
   font-weight: 700;
 }
 .conf-total .total-value {
   font-size: 1.6rem;
   font-weight: 900;
-  color: #0b6bb3;
+  color: #7dd3fc;
 }
 
 /* spinner / updating indicator */
@@ -210,7 +224,7 @@ input {
   display: inline-block;
   margin-left: 8px;
   font-size: 0.85rem;
-  color: #1976d2;
+  color: #7dd3fc;
 }
 
 .unavailable-note {

@@ -22,7 +22,9 @@ import { ToastService } from '../../../services/toast.service';
         <div *ngIf="items.length > 0; else emptyState">
           <div class="cards">
             <div class="card" *ngFor="let p of items; trackBy: trackById">
-              <div class="thumb"><img [src]="p.image || '/assets/avif-test-image.avif'" /></div>
+              <div class="thumb">
+                <img [src]="p.image || '/assets/avif-test-image.avif'" [alt]="p.name || 'Product'" />
+              </div>
               <div class="info">
                 <div class="name">{{ p.name }}</div>
                 <div class="price">{{ p.price | currency }}</div>
@@ -48,7 +50,8 @@ import { ToastService } from '../../../services/toast.service';
   styles: [
     `
       .wishlist-page {
-        padding: 8px 4px;
+        padding: 12px 6px;
+        color: var(--text);
       }
       .page-header {
         display: flex;
@@ -57,70 +60,96 @@ import { ToastService } from '../../../services/toast.service';
         margin-bottom: 12px;
       }
       .meta {
-        color: #64748b;
+        color: var(--muted);
       }
       .cards {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 14px;
       }
       .card {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        padding: 12px;
-        border-radius: 8px;
-        background: #fff;
-        border: 1px solid rgba(10, 10, 10, 0.04);
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 14px;
+        background: linear-gradient(150deg, #0b162a, #0f1d34);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 12px 45px rgba(5, 9, 19, 0.55);
       }
       .thumb img {
-        width: 84px;
-        height: 84px;
+        width: 100%;
+        height: 140px;
         object-fit: cover;
-        border-radius: 6px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.02);
       }
       .info {
-        display: flex;
-        flex-direction: column;
+        display: grid;
         gap: 6px;
       }
       .name {
         font-weight: 700;
       }
       .price {
-        color: #1976d2;
+        color: #7dd3fc;
       }
       .actions {
         margin-top: 6px;
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
         gap: 8px;
+        align-items: center;
+        width: 100%;
       }
       .btn {
-        padding: 8px 10px;
-        border-radius: 8px;
-        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 42px;
+        min-width: 0;
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid transparent;
         cursor: pointer;
+        font-weight: 800;
+        white-space: nowrap;
       }
       .btn.primary {
-        background: #1976d2;
-        color: #fff;
+        background: linear-gradient(145deg, #0ea5e9, #2563eb);
+        color: #04101c;
+        border-color: rgba(14, 165, 233, 0.35);
+        box-shadow: var(--glow);
       }
       .btn.ghost {
         background: transparent;
-        color: #1976d2;
-        border: 1px solid rgba(25, 118, 210, 0.12);
+        color: #7dd3fc;
+        border: 1px solid rgba(14, 165, 233, 0.3);
       }
       .empty {
         text-align: center;
         padding: 36px;
-        border-radius: 10px;
-        border: 1px dashed rgba(0, 0, 0, 0.06);
-        background: #fbfbfd;
+        border-radius: 12px;
+        border: 1px dashed rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text);
       }
       .empty .emoji {
         font-size: 40px;
         color: #e91e63;
         margin-bottom: 12px;
+      }
+      @media (max-width: 520px) {
+        .card {
+          grid-template-columns: 1fr;
+        }
+        .thumb img {
+          width: 100%;
+          height: 160px;
+        }
       }
     `,
   ],

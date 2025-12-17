@@ -1,109 +1,120 @@
 .account-profile {
-  max-width: 720px;
+  max-width: 860px;
+  color: var(--text);
+  display: grid;
+  gap: 14px;
 }
 .account-profile .page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 1rem;
 }
 .account-profile h2 {
   margin: 0;
-  font-size: 1.25rem;
-  color: #0f1724;
+  font-size: 1.4rem;
+  color: var(--text);
 }
 .account-profile .profile-card {
-  background: #fff;
-  border: 1px solid rgba(15, 23, 36, 0.04);
-  padding: 1rem;
-  border-radius: 10px;
-  box-shadow: 0 8px 18px rgba(15, 23, 36, 0.04);
+  background: linear-gradient(150deg, #0b162a, #0f1d34);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1.1rem;
+  border-radius: 16px;
+  box-shadow: 0 14px 50px rgba(5, 9, 19, 0.55);
+}
+.account-profile form {
+  display: grid;
+  gap: 10px;
 }
 .account-profile .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
 }
-.account-profile .form-row {
-  display: flex;
-  flex-direction: column;
-}
 .account-profile label {
-  font-size: 0.85rem;
-  color: #334155;
-  margin-bottom: 6px;
+  font-size: 0.95rem;
+  color: var(--muted);
+  display: block;
 }
 .account-profile input,
 .account-profile select {
   padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #e6eef8;
-  background: #fff;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+}
+.account-profile input::placeholder,
+.account-profile select::placeholder {
+  color: var(--muted);
+}
+.account-profile fieldset {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.account-profile legend {
+  color: var(--muted);
+  padding: 0 4px;
 }
 .account-profile .actions {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 10px;
+  margin-top: 6px;
 }
 .account-profile .btn {
-  padding: 0.6rem 0.9rem;
-  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
   border: 1px solid transparent;
-  font-weight: 700;
+  font-weight: 800;
+  cursor: pointer;
 }
 .account-profile .btn.primary {
-  background: #1976d2;
-  color: #fff;
+  background: linear-gradient(145deg, #0ea5e9, #2563eb);
+  color: #04101c;
+  border-color: rgba(14, 165, 233, 0.35);
+  box-shadow: var(--glow);
 }
 .account-profile .btn.ghost {
   background: transparent;
-  color: #0f1724;
-  border-color: rgba(15, 23, 36, 0.04);
-}
-.account-profile label {
-  display: block;
-  margin: 8px 0;
-}
-.account-profile fieldset {
-  margin: 12px 0;
-  padding: 8px;
+  color: #7dd3fc;
+  border-color: rgba(14, 165, 233, 0.3);
 }
 .error {
-  color: red;
+  color: #fca5a5;
+  background: rgba(252, 165, 165, 0.08);
+  border: 1px solid rgba(252, 165, 165, 0.22);
+  border-radius: 12px;
+  padding: 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.muted {
+  color: var(--muted);
 }
 
 .not-auth {
   padding: 1rem;
-  background: #fff7e6;
-  border: 1px solid #ffe5b4;
-  border-radius: 6px;
-}
-.account-profile form {
-  background: #fff;
-  padding: 1rem;
-  border-radius: 8px;
-  border: 1px solid #eef2ff;
-}
-.account-profile input,
-.account-profile select {
-  padding: 6px 8px;
-  border-radius: 6px;
-  border: 1px solid #d1d5db;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  color: var(--text);
 }
 
 /* layout when sidenav present */
 .account-page {
-  display: flex;
+  display: grid;
+  grid-template-columns: 240px 1fr;
   gap: 20px;
   align-items: flex-start;
 }
 .account-content {
   flex: 1;
+  display: grid;
 }
 
 @media (max-width: 720px) {
   .account-page {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 }

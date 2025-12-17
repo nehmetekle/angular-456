@@ -1,28 +1,59 @@
 <div class="rating-page">
-  <h2>Fetch Product Rating</h2>
+  <div class="rating-panel">
+    <div>
+      <p class="eyebrow">Quality pulse</p>
+      <h2>Fetch product rating instantly</h2>
+      <p class="sub">
+        Tap a quick pick or enter any product ID to see server and mock averages side-by-side.
+      </p>
+    </div>
 
-  <form (ngSubmit)="fetchRating()" class="rating-form">
-    <label for="productId">Product ID</label>
-    <input id="productId" name="productId" type="number" [(ngModel)]="idModel" min="1" required />
-    <button type="submit">Get Rating</button>
-  </form>
+    <form (ngSubmit)="fetchRating()" class="rating-form">
+      <label for="productId">Product ID</label>
+      <div class="input-row">
+        <input
+          id="productId"
+          name="productId"
+          type="number"
+          [(ngModel)]="idModel"
+          min="1"
+          required
+          placeholder="Enter ID"
+        />
+        <button type="submit">Get rating</button>
+      </div>
+    </form>
 
-  <div class="status">
-    <div *ngIf="loading$ | async" class="loading">Fetching rating…</div>
-    <div *ngIf="error$ | async as err" class="error">Error: {{ err | json }}</div>
-    <div *ngIf="rating$ | async as rating" class="result">Server rating: {{ rating }}</div>
-    <div *ngIf="localAvg != null" class="local">
-      Local avg (mock data): {{ localAvg | number: '1.1-2' }}
+    <div class="quick-picks">
+      <span class="muted">Quick picks</span>
+      <button
+        type="button"
+        class="chip"
+        *ngFor="let p of mockProducts | slice:0:4"
+        (click)="idModel = p.id; fetchRating()"
+      >
+        #{{ p.id }} · {{ p.name }}
+      </button>
+    </div>
+
+    <div class="status">
+      <div *ngIf="loading$ | async" class="loading">Fetching rating...</div>
+      <div *ngIf="error$ | async as err" class="error">Error: {{ err | json }}</div>
+      <div *ngIf="rating$ | async as rating" class="result">Server rating: {{ rating }}</div>
+      <div *ngIf="localAvg != null" class="local">
+        Local avg (mock data): {{ localAvg | number: '1.1-2' }}
+      </div>
     </div>
   </div>
 
   <div *ngIf="selectedProduct" class="product-card">
+    <div class="badge">ID #{{ selectedProduct.id }}</div>
     <h3>{{ selectedProduct.name }}</h3>
     <div class="meta">
       <span class="price">{{ selectedProduct.price | currency }}</span>
       <span class="created">Created: {{ selectedProduct.created_at | date: 'medium' }}</span>
       <span class="owner">Owner: {{ selectedProduct.owner_id }}</span>
     </div>
-    <p class="desc">ID: {{ selectedProduct.id }}</p>
+    <p class="desc">A snapshot of the product without leaving the rating view.</p>
   </div>
 </div>

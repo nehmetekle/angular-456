@@ -1,74 +1,93 @@
-<mat-card class="login-panel">
-  <mat-card-title>Sign in to MyShop</mat-card-title>
-  <mat-card-content>
-    <form (ngSubmit)="submit()" [formGroup]="form" novalidate>
-      <mat-form-field appearance="fill" class="full-width" [hideRequiredMarker]="true">
-        <mat-label>Username</mat-label>
-        <input
-          matInput
-          id="username"
-          type="text"
-          formControlName="username"
-          (focus)="onFocus('username')"
-        />
-        <mat-error
-          *ngIf="
-            form.controls['username']?.hasError('required') &&
-            (form.controls['username']?.touched || form.controls['username']?.dirty)
-          "
-          >Username is required.</mat-error
-        >
-        <mat-error
-          *ngIf="
-            form.controls['username']?.hasError('email') &&
-            (form.controls['username']?.touched || form.controls['username']?.dirty)
-          "
-          >Enter a valid email.</mat-error
-        >
-      </mat-form-field>
+<section class="login-shell">
+  <div class="login-illustration">
+    <p class="eyebrow">Welcome back</p>
+    <h1>Sign in to My Shop</h1>
+    <p class="subhead">
+      Re-enter the curated aisles, save your favorites, and pick up exactly where you left off.
+    </p>
+    <div class="pill-row">
+      <span class="pill">Secure checkout</span>
+      <span class="pill alt">Real-time stock</span>
+      <span class="pill">Personalized feed</span>
+    </div>
+  </div>
 
-      <mat-form-field appearance="fill" class="full-width" [hideRequiredMarker]="true">
-        <mat-label>Password</mat-label>
-        <input
-          matInput
-          id="password"
-          type="password"
-          formControlName="password"
-          (focus)="onFocus('password')"
-        />
-        <mat-error
-          *ngIf="
-            form.controls['password']?.hasError('required') &&
-            (form.controls['password']?.touched || form.controls['password']?.dirty)
-          "
-          >Password is required.</mat-error
-        >
-        <mat-error
-          *ngIf="
-            form.controls['password']?.hasError('minlength') &&
-            (form.controls['password']?.touched || form.controls['password']?.dirty)
-          "
-          >Password must be at least 6 characters.</mat-error
-        >
-      </mat-form-field>
+  <mat-card class="login-panel">
+    <mat-card-title>Account access</mat-card-title>
+    <mat-card-subtitle>Use the email tied to your account to sync carts and wishlist.</mat-card-subtitle>
+    <mat-card-content>
+      <form (ngSubmit)="submit()" [formGroup]="form" novalidate class="login-form">
+        <mat-form-field appearance="fill" class="full-width" [hideRequiredMarker]="true">
+          <mat-label>Work email</mat-label>
+          <input
+            matInput
+            id="username"
+            type="text"
+            formControlName="username"
+            (focus)="onFocus('username')"
+            autocomplete="username"
+          />
+          <mat-error
+            *ngIf="
+              form.controls['username']?.hasError('required') &&
+              (form.controls['username']?.touched || form.controls['username']?.dirty)
+            "
+            >Email is required.</mat-error
+          >
+          <mat-error
+            *ngIf="
+              form.controls['username']?.hasError('email') &&
+              (form.controls['username']?.touched || form.controls['username']?.dirty)
+            "
+            >Enter a valid email.</mat-error
+          >
+        </mat-form-field>
 
-      <div *ngIf="error$ | async as serverErr" class="auth-errors server-only" role="alert">
-        <ng-container *ngIf="!(loading$ | async)">
-          <div class="server-error">{{ getErrorMessage(serverErr) }}</div>
-        </ng-container>
-      </div>
+        <mat-form-field appearance="fill" class="full-width" [hideRequiredMarker]="true">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            id="password"
+            type="password"
+            formControlName="password"
+            (focus)="onFocus('password')"
+            autocomplete="current-password"
+          />
+          <mat-error
+            *ngIf="
+              form.controls['password']?.hasError('required') &&
+              (form.controls['password']?.touched || form.controls['password']?.dirty)
+            "
+            >Password is required.</mat-error
+          >
+          <mat-error
+            *ngIf="
+              form.controls['password']?.hasError('minlength') &&
+              (form.controls['password']?.touched || form.controls['password']?.dirty)
+            "
+            >Password must be at least 6 characters.</mat-error
+          >
+        </mat-form-field>
 
-      <div class="btn-row">
-        <button
-          mat-flat-button
-          color="primary"
-          type="submit"
-          [disabled]="form.invalid || (loading$ | async)"
-        >
-          Sign in
-        </button>
-        <div *ngIf="loading$ | async" class="loading-indicator">Signing in…</div>
-      </div>
-    </form>
-  </mat-card-content>
-</mat-card>
+        <div *ngIf="error$ | async as serverErr" class="auth-errors server-only" role="alert">
+          <ng-container *ngIf="!(loading$ | async)">
+            <div class="server-error">{{ getErrorMessage(serverErr) }}</div>
+          </ng-container>
+        </div>
+
+        <div class="btn-row">
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="form.invalid || (loading$ | async)"
+          >
+            Sign in
+          </button>
+          <div *ngIf="loading$ | async" class="loading-indicator">Signing in...</div>
+        </div>
+      </form>
+      <div class="muted-tip">Use your classroom email and any password with 6+ characters.</div>
+    </mat-card-content>
+  </mat-card>
+</section>

@@ -4,10 +4,12 @@
 }
 .order-detail li {
   padding: 6px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
 }
 .order-detail .not-auth {
   padding: 1rem;
-  background: #fff7e6;
-  border: 1px solid #ffe5b4;
-  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  color: var(--text);
 }

@@ -1,59 +1,57 @@
-<header class="site-header">
+<header class="site-header glass">
+  <mat-progress-bar
+    *ngIf="isLoading$ | async"
+    mode="indeterminate"
+    color="primary"
+    class="top-progress"
+  ></mat-progress-bar>
   <div class="container header-row">
-    <mat-progress-bar
-      *ngIf="isLoading$ | async"
-      mode="indeterminate"
-      color="primary"
-      style="height: 3px"
-    ></mat-progress-bar>
-    <a class="brand" routerLink="/app">Home</a>
-    <nav>
-      <ng-container *ngIf="isAuthenticated$ | async; else showLogin">
-        <button mat-button (click)="logout()">Logout</button>
-        <a
-          routerLink="/app/account/profile"
-          mat-button
-          aria-label="My Account"
-          class="account-icon-link"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden
-          >
-            <path
-              d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5z"
-              fill="#1976d2"
-            />
-            <path d="M4 20c0-4.418 3.582-8 8-8s8 3.582 8 8H4z" fill="#1976d2" />
-          </svg>
-        </a>
-      </ng-container>
-      <ng-template #showLogin>
-        <a routerLink="/app/login" mat-button>Login</a>
-      </ng-template>
-      <a routerLink="/app/shop/products" mat-button>Products</a>
-      <a routerLink="/app/shop/rating" mat-button>Rating</a>
-      <a routerLink="/app/shop/wishlist" mat-button class="wish-link" aria-label="Wishlist">
-        <span class="wish-icon" aria-hidden>❤</span>
+    <a class="brand" routerLink="/app">
+      <span class="logo-mark">MS</span>
+      <div class="brand-copy">
+        <span class="eyebrow">My Shop</span>
+        <strong>Everyday finds</strong>
+      </div>
+    </a>
+
+    <nav class="nav-links">
+      <a routerLink="/app/shop/products" mat-button routerLinkActive="active">Products</a>
+      <a routerLink="/app/shop/rating" mat-button routerLinkActive="active">Ratings</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a
+        routerLink="/app/shop/wishlist"
+        routerLinkActive="active"
+        class="chip-link wish-link"
+        aria-label="Wishlist"
+      >
+        <span class="dot-icon" aria-hidden>WL</span>
         <span class="wish-label">Wishlist</span>
         <span class="wish-badge" *ngIf="wishlistCount$ | async as wc">{{ wc }}</span>
       </a>
-      <a routerLink="/app/shop/cart" mat-button class="cart-link">
-        Cart
+      <a routerLink="/app/shop/cart" routerLinkActive="active" class="chip-link cart-link">
+        <span>Cart</span>
         <span class="cart-badge" [class.pulse]="cartPulse" *ngIf="cartCount$ | async as c">{{
           c
         }}</span>
       </a>
-    </nav>
+      <ng-container *ngIf="isAuthenticated$ | async; else showLogin">
+        <a routerLink="/app/admin/dashboard" class="chip-link admin-link">Admin</a>
+        <a routerLink="/app/account/profile" class="chip-link icon-only" aria-label="My Account">
+          <span class="user-glyph">ME</span>
+        </a>
+        <button mat-stroked-button color="primary" (click)="logout()">Logout</button>
+      </ng-container>
+      <ng-template #showLogin>
+        <a routerLink="/app/login" class="ghost-link">Sign in</a>
+      </ng-template>
+    </div>
   </div>
 </header>
+
 <main class="container main-content">
   <router-outlet></router-outlet>
 </main>
 
-<!-- toast host -->
 <app-toast-host></app-toast-host>
