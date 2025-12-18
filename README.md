@@ -28,6 +28,14 @@ This repository contains the sample Angular shop used across the exercises.
 - Product cache: simple stale-while-revalidate (SWR) implemented in the product service to show cached data immediately and refresh in background.
 - Performance tweaks: trackBy in ngFor lists and memoized selectors for derived state.
 
+**Quality**
+
+- Unit tests: `npm test -- --watch=false` (after `npm install`) to run the Karma suite once.
+- Lint: `npm run lint` for ESLint checks.
+- CI (GitHub Actions on PRs to `main`): workflow `.github/workflows/ci.yml` installs with `npm ci`, then runs lint, unit tests (non-watch), and `npm run build`.
+- Docker (bonus, single container): `docker build -t my-shop .` then `docker run --rm -p 4200:4200 my-shop` to serve the app at http://localhost:4200.
+- Docker (compose): `docker compose up --build` uses `docker-compose.yml` to build and expose `http://localhost:4200`.
+
 **Important technical decisions**
 
 - Wishlist storage: wishlist is stored in the NgRx store (client-side) and persisted to `localStorage` for session persistence; mock server does not own wishlist state.
