@@ -32,7 +32,8 @@ This repository contains the sample Angular shop used across the exercises.
 
 - Unit tests: `npm test -- --watch=false` (after `npm install`) to run the Karma suite once.
 - Lint: `npm run lint` for ESLint checks.
-- CI (GitHub Actions on PRs to `main`): workflow `.github/workflows/ci.yml` installs with `npm ci`, then runs lint, unit tests (non-watch), and `npm run build`.
+- Coverage: Karma enforces minimal global thresholds (statements 20%, branches 10%, functions 20%, lines 20%) with coverage output enabled by default (`codeCoverage`).
+- CI (GitHub Actions on PRs to `main`): workflow `.github/workflows/ci.yml` installs with `npm ci`, then runs lint, unit tests (non-watch), `npm run build`, and `npm run build-storybook`.
 - Docker (bonus, single container): `docker build -t my-shop .` then `docker run --rm -p 4200:4200 my-shop` to serve the app at http://localhost:4200.
 - Docker (compose): `docker compose up --build` uses `docker-compose.yml` to build and expose `http://localhost:4200`.
 
@@ -42,6 +43,11 @@ This repository contains the sample Angular shop used across the exercises.
 - Tests: `npm test`
 - Lint: `npm run lint`
 - Build: `npm run build`
+
+**Pre-commit hook (optional)**
+
+- Enable: `git config core.hooksPath .githooks` and ensure the hook is executable (`chmod +x .githooks/pre-commit` on Unix).
+- Runs: `npm run lint` then headless unit tests with coverage (`npm test -- --watch=false --browsers=ChromeHeadless --code-coverage`).
 
 **Important technical decisions**
 
