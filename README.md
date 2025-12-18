@@ -36,6 +36,13 @@ This repository contains the sample Angular shop used across the exercises.
 - Docker (bonus, single container): `docker build -t my-shop .` then `docker run --rm -p 4200:4200 my-shop` to serve the app at http://localhost:4200.
 - Docker (compose): `docker compose up --build` uses `docker-compose.yml` to build and expose `http://localhost:4200`.
 
+**Commands (indicative)**
+
+- App: `npm run start`
+- Tests: `npm test`
+- Lint: `npm run lint`
+- Build: `npm run build`
+
 **Important technical decisions**
 
 - Wishlist storage: wishlist is stored in the NgRx store (client-side) and persisted to `localStorage` for session persistence; mock server does not own wishlist state.
